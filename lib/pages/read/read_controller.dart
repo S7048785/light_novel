@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../models/book.dart';
 import '../../services/parse_reader.dart';
+import '../../stores/read_settings_store.dart';
 
 /// 阅读主题类型
 enum ReadTheme {
-  cream('羊皮纸', Color(0xFFF5F0E6), Color(0xFF5D4E37), Color(0xFF3D3218)),
+  cream('羊皮纸', Color(0xFFF5F0E6), Color(0xFF5D4E37), Color(0xffe7e2d6)),
   dark('深色', Color(0xFF1A1A1A), Color(0xFFCCCCCC), Color(0xFF2A2A2A));
 
   final String name;
@@ -69,14 +70,27 @@ class ReadController extends GetxController {
     bookId = Get.arguments['bookId'] ?? '';
     chapterId = Get.arguments['chapterId'] ?? '';
 
-    // 根据系统主题设置初始阅读主题
+    // 异步加载持久化的阅读设置
+    _loadSettings();
+
+    // 根据系统主题设置阅读主题
     readTheme.value = Get.isDarkMode ? ReadTheme.dark : ReadTheme.cream;
+  }
+
+  /// 加载设置
+  Future<void> _loadSettings() async {
+    final settings = await ReadSettingsStore.loadAllSettings();
+    fontSize.value = settings.fontSize;
+    lineHeight.value = settings.lineHeight;
+    pageMode.value = settings.pageMode;
   }
 
   /// 获取章节内容
   Future<void> fetchChapterContent() async {
     isLoading.value = true;
     try {
+      // 等待设置加载完成
+      await _loadSettings();
       final content = await ParseReader.request(bookId, chapterId);
       bookContent.value = content;
       // 分页会在设置屏幕尺寸后执行
@@ -103,33 +117,49 @@ class ReadController extends GetxController {
 
     pages.clear();
 
-    // 计算内容区域大小（留出上下左右边距）
-    // 水平边距: 16 * 2 = 32
-    // 垂直边距: 40 + 40 = 80 (顶部+底部padding)
-    // 底部页码空间: ~30
-    // 第一页标题空间: ~35 (字体 + 间距)
-    final horizontalPadding = 32.0;
-    final verticalPadding = 110.0; // 基础边距 + 页码
+    // 基础边距
+    final horizontalPadding = 32.0; // 16 * 2
+    final baseVerticalPadding = 80.0; // 40 * 2 顶部底部 padding
+    final pageNumberHeight = 30.0; // 页码区域高度
+
+    // 根据字体大小动态调整边距
+    final fontSizeDp = fontSize.value.toDouble();
+    final lineHeightDp = lineHeight.value;
+
+    // 标题高度估计（第一页需要）
+    final titleHeight = fontSizeDp * 1.5; // 标题字体 + 间距
+
     final contentWidth = screenSize.width - horizontalPadding;
-    final contentHeight = screenSize.height - verticalPadding;
-
-    if (contentWidth <= 0 || contentHeight <= 0) return;
-
-    final textStyle = TextStyle(
-      fontSize: fontSize.value.toDouble(),
-      height: lineHeight.value,
-      color: readTheme.value.text,
-    );
+    // 可用内容高度 = 屏幕高度 - 基础边距 - 页码区域
+    final availableHeight = screenSize.height - baseVerticalPadding - pageNumberHeight;
 
     // 创建 TextPainter
     final painter = TextPainter(
       textDirection: TextDirection.ltr,
     );
 
+    painter.text = const TextSpan(text: '测试');
+    painter.layout(maxWidth: contentWidth);
+
+    // 第一页的可用高度（减去标题）
+    final firstPageHeight = availableHeight - titleHeight;
+    // 后续页面的可用高度
+    final normalPageHeight = availableHeight;
+
+    if (contentWidth <= 0 || firstPageHeight <= 0) return;
+
+    final textStyle = TextStyle(
+      fontSize: fontSizeDp,
+      height: lineHeightDp,
+      color: readTheme.value.text,
+    );
+
     // 按段落分割文本
     final paragraphs = bookContent.value.content.split(RegExp(r'\n+')).where((p) => p.trim().isNotEmpty).toList();
 
     String currentPageText = '';
+    bool isFirstPage = true;
+    double currentPageHeightLimit = firstPageHeight;
 
     for (final paragraph in paragraphs) {
       if (paragraph.trim().isEmpty) continue;
@@ -139,7 +169,7 @@ class ReadController extends GetxController {
       painter.text = TextSpan(text: testText, style: textStyle);
       painter.layout(maxWidth: contentWidth);
 
-      if (painter.height <= contentHeight) {
+      if (painter.height <= currentPageHeightLimit) {
         // 当前段落可以添加到这个页面
         currentPageText = testText;
       } else {
@@ -147,15 +177,20 @@ class ReadController extends GetxController {
         if (currentPageText.isNotEmpty) {
           // 保存当前页面
           pages.add(currentPageText);
+          currentPageText = '';
+          isFirstPage = false;
+          currentPageHeightLimit = normalPageHeight;
         }
         // 开始新页面
         // 检查单个段落是否会超出整个页面
         painter.text = TextSpan(text: paragraph, style: textStyle);
         painter.layout(maxWidth: contentWidth);
 
-        if (painter.height > contentHeight) {
+        if (painter.height > currentPageHeightLimit) {
           // 单个段落太长，需要按字符分割
-          currentPageText = _splitParagraph(paragraph, painter, textStyle, contentWidth, contentHeight);
+          currentPageText = _splitParagraph(paragraph, painter, textStyle, contentWidth, currentPageHeightLimit, pages);
+          isFirstPage = false;
+          currentPageHeightLimit = normalPageHeight;
         } else {
           currentPageText = paragraph;
         }
@@ -173,8 +208,8 @@ class ReadController extends GetxController {
     }
   }
 
-  /// 分割过长的段落
-  String _splitParagraph(String paragraph, TextPainter painter, TextStyle textStyle, double maxWidth, double maxHeight) {
+  /// 分割过长的段落，返回剩余未填满页面的文本
+  String _splitParagraph(String paragraph, TextPainter painter, TextStyle textStyle, double maxWidth, double maxHeight, List<String> pages) {
     String currentText = '';
     final chars = paragraph.runes.map((r) => String.fromCharCode(r)).toList();
 
@@ -193,13 +228,13 @@ class ReadController extends GetxController {
         // 如果单个字符就超出一页（极端情况），直接添加
         if (i == chars.length - 1) {
           pages.add(chars[i]);
-          currentText = '';
+          return '';
         } else {
           currentText = chars[i];
         }
       }
     }
-
+    // 返回剩余未填满页面的文本
     return currentText;
   }
 
@@ -258,6 +293,11 @@ class ReadController extends GetxController {
     readTheme.value = theme;
     AdaptiveTheme.of(context).toggleThemeMode();
 
+    // 同步保存阅读设置
+    ReadSettingsStore.saveFontSize(fontSize.value);
+    ReadSettingsStore.saveLineHeight(lineHeight.value);
+    ReadSettingsStore.savePageMode(pageMode.value);
+
     calculatePages();
   }
 
@@ -265,6 +305,7 @@ class ReadController extends GetxController {
   void increaseFontSize() {
     if (fontSize.value < 32) {
       fontSize.value += 2;
+      ReadSettingsStore.saveFontSize(fontSize.value);
       calculatePages();
     }
   }
@@ -273,6 +314,7 @@ class ReadController extends GetxController {
   void decreaseFontSize() {
     if (fontSize.value > 12) {
       fontSize.value -= 2;
+      ReadSettingsStore.saveFontSize(fontSize.value);
       calculatePages();
     }
   }
@@ -280,6 +322,7 @@ class ReadController extends GetxController {
   /// 调整行间距
   void setLineHeight(double height) {
     lineHeight.value = height.clamp(1.4, 2.0);
+    ReadSettingsStore.saveLineHeight(lineHeight.value);
     calculatePages();
   }
 
@@ -287,6 +330,7 @@ class ReadController extends GetxController {
   void decreaseLineHeight() {
     if (lineHeight.value > 1.2) {
       lineHeight.value = (lineHeight.value - 0.1).clamp(1.4, 2.0);
+      ReadSettingsStore.saveLineHeight(lineHeight.value);
       calculatePages();
     }
   }
@@ -295,6 +339,7 @@ class ReadController extends GetxController {
   void increaseLineHeight() {
     if (lineHeight.value < 2.5) {
       lineHeight.value = (lineHeight.value + 0.1).clamp(1.4, 2.5);
+      ReadSettingsStore.saveLineHeight(lineHeight.value);
       calculatePages();
     }
   }
@@ -304,6 +349,8 @@ class ReadController extends GetxController {
     final modes = PageMode.values;
     final currentIndex = modes.indexOf(pageMode.value);
     pageMode.value = modes[(currentIndex + 1) % modes.length];
+    print("^^^^^^^ ${pageMode.value}");
+    ReadSettingsStore.savePageMode(pageMode.value);
   }
 
   /// 切换控制栏显示

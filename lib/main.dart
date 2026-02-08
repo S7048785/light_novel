@@ -2,13 +2,14 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:light_novel/pages/detail/detail_page.dart';
 import 'package:light_novel/pages/frame/frame_page.dart';
+import 'package:light_novel/stores/read_settings_store.dart';
 import 'package:light_novel/theme/theme.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final savedThemeMode = await AdaptiveTheme.getThemeMode();
+  await ReadSettingsStore.init(); // 添加这行
   runApp(MyApp(savedThemeMode: savedThemeMode));
 }
 

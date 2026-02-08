@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:styled_widget/styled_widget.dart';
 import 'read_controller.dart';
 
 class ReadPage extends StatefulWidget {
@@ -97,11 +98,12 @@ class _ReadPageState extends State<ReadPage> {
 
   /// 构建滚动翻页 (ListView)
   Widget _buildScrollView() {
+    final theme = controller.readTheme.value;
     final allContent = controller.pages.join('\n\n');
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 60),
+        padding: const EdgeInsets.only(left: 16, right: 16, top: 40, bottom: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -110,15 +112,17 @@ class _ReadPageState extends State<ReadPage> {
               style: TextStyle(
                 fontSize: controller.fontSize.value + 4,
                 fontWeight: FontWeight.bold,
+                color: theme.text,
                 height: controller.lineHeight.value,
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 10),
             Text(
               allContent,
               style: TextStyle(
                 fontSize: controller.fontSize.value.toDouble(),
                 height: controller.lineHeight.value,
+                color: theme.text,
               ),
             ),
           ],
@@ -135,7 +139,7 @@ class _ReadPageState extends State<ReadPage> {
     return Container(
       color: theme.background,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 40),
+        padding: const EdgeInsets.only(left: 16, right: 16, top: 40, bottom: 10),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -250,12 +254,6 @@ class _ReadPageState extends State<ReadPage> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              IconButton(
-                icon: Icon(Icons.menu, color: theme.text),
-                onPressed: () {
-                  // TODO: 显示目录
-                },
-              ),
             ],
           ),
         ),
@@ -272,7 +270,7 @@ class _ReadPageState extends State<ReadPage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Divider(color: theme.text.withValues(alpha: 0.1)),
+            const SizedBox(height: 8),
             // 设置选项
             _buildSettingsSection(theme),
             const SizedBox(height: 8),
@@ -308,9 +306,9 @@ class _ReadPageState extends State<ReadPage> {
   /// 构建主题选择器
   Widget _buildThemeSelector(ReadTheme currentTheme) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Text('主题:', style: TextStyle(fontSize: 14, color: currentTheme.text)),
+        Text('主题:', style: TextStyle(fontSize: 16, color: currentTheme.text)),
         const SizedBox(width: 12),
         ...ReadTheme.values.map((theme) {
           final isSelected = controller.readTheme.value == theme;
@@ -319,7 +317,7 @@ class _ReadPageState extends State<ReadPage> {
             child: GestureDetector(
               onTap: () => controller.setTheme(theme, context),
               child: Container(
-                width: 50,
+                width: 70,
                 height: 32,
                 decoration: BoxDecoration(
                   color: theme.background,
@@ -334,7 +332,7 @@ class _ReadPageState extends State<ReadPage> {
                     theme.name,
                     style: TextStyle(
                       color: theme.text,
-                      fontSize: 11,
+                      fontSize: 14,
                       fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
                     ),
                   ),
@@ -342,7 +340,7 @@ class _ReadPageState extends State<ReadPage> {
               ),
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -350,10 +348,10 @@ class _ReadPageState extends State<ReadPage> {
   /// 构建字体大小和行距控制
   Widget _buildFontAndLineSizeControl(ReadTheme theme) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
         // 字体大小
-        Text('字体:', style: TextStyle(fontSize: 14, color: theme.text)),
+        Text('字体:', style: TextStyle(fontSize: 16, color: theme.text)),
         const SizedBox(width: 8),
         IconButton(
           icon: Icon(Icons.remove, color: theme.text, size: 20),
@@ -375,7 +373,7 @@ class _ReadPageState extends State<ReadPage> {
         ),
         const SizedBox(width: 24),
         // 行距
-        Text('行距:', style: TextStyle(fontSize: 14, color: theme.text)),
+        Text('行距:', style: TextStyle(fontSize: 16, color: theme.text)),
         const SizedBox(width: 8),
         IconButton(
           icon: Icon(Icons.remove, color: theme.text, size: 20),
@@ -402,9 +400,9 @@ class _ReadPageState extends State<ReadPage> {
   /// 构建翻页模式选择
   Widget _buildPageModeSelector(ReadTheme theme) {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.start,
       children: [
-        Text('翻页:', style: TextStyle(fontSize: 14, color: theme.text)),
+        Text('翻页:', style: TextStyle(fontSize: 16, color: theme.text)),
         const SizedBox(width: 12),
         ...PageMode.values.map((mode) {
           final isSelected = controller.pageMode.value == mode;
@@ -412,10 +410,10 @@ class _ReadPageState extends State<ReadPage> {
             padding: const EdgeInsets.only(right: 8),
             child: GestureDetector(
               onTap: () {
-                controller.pageMode.value = mode;
+                controller.togglePageMode();
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.blue.withValues(alpha: 0.3)
@@ -430,13 +428,13 @@ class _ReadPageState extends State<ReadPage> {
                   mode.name,
                   style: TextStyle(
                     color: isSelected ? Colors.blue : theme.text,
-                    fontSize: 13,
+                    fontSize: 14,
                   ),
                 ),
               ),
             ),
           );
-        }).toList(),
+        }),
       ],
     );
   }
@@ -465,7 +463,7 @@ class _ReadPageState extends State<ReadPage> {
               // TODO: 显示目录
             },
             theme: theme,
-          ),
+          ).expanded(),
           const SizedBox(width: 16),
           // 下一章
           Expanded(
