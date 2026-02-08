@@ -135,6 +135,23 @@ class Catalogue {
   };
 }
 
+class Catalogue2 {
+  String name;
+  String? chapterId;
+
+  Catalogue2({ required this.name, this.chapterId});
+
+  factory Catalogue2.fromJson(Map<String, dynamic> json) => Catalogue2(
+    name: json['name'],
+    chapterId: json['chapterId'],
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'chapterId': chapterId,
+  };
+}
+
 class BookContent {
   String title;
   String content;

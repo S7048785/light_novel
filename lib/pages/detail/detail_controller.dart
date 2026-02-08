@@ -6,7 +6,7 @@ import '../../services/parse_detail.dart';
 
 class DetailController extends GetxController {
   final book = BookDetail(name: '', author: '', lastChapter: '', lastUpdatedTime: '', wordCount: '', intro: '', status: '', tags: '', picUrl: ''  ).obs;
-  late var catalogue = <Catalogues>[].obs;
+  late var catalogue = <Catalogue2>[].obs;
 
   // 是否正在加载数据
   final isLoading = true.obs;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:light_novel/theme/theme.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'read_controller.dart';
 
@@ -137,7 +137,6 @@ class _ReadPageState extends State<ReadPage> {
 
   /// 构建单页内容
   Widget _buildPageContent(String content, int index) {
-
     final theme = controller.readTheme.value;
     final isFirstPage = index == 0;
 
@@ -163,7 +162,6 @@ class _ReadPageState extends State<ReadPage> {
                       fontSize: controller.fontSize.value + 4,
                       fontWeight: FontWeight.bold,
                       color: theme.text,
-                      height: controller.lineHeight.value,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -546,6 +544,14 @@ class _ReadPageState extends State<ReadPage> {
           if (controller.isCatalogueLoading.value) {
             return CircularProgressIndicator().center();
           }
+
+          // 延迟滚动到当前章节
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            controller.itemScrollController.jumpTo(
+              index: controller.catalogueIndex.value,
+            );
+          });
+
           return [
             // 标题栏
             [
@@ -559,50 +565,46 @@ class _ReadPageState extends State<ReadPage> {
                 .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
                 .padding(horizontal: 16, vertical: 6),
             // 章节列表
-            ListView.builder(
+            ScrollablePositionedList.builder(
+                  itemScrollController: controller.itemScrollController,
                   itemCount: controller.catalogue.length,
                   itemBuilder: (context, index) {
                     final catalogue = controller.catalogue[index];
-                    return [
-                      // 卷名
-                      Text(
-                            catalogue.name,
-                            style: TextStyle(
-                              fontSize: 16,
-                              color: theme.text,
-                              fontWeight: FontWeight.bold,
-                            ),
-                            textAlign: TextAlign.center,
-                          )
-                          .constrained(width: double.infinity)
-                          .padding(top: 12, bottom: 8)
-                          ,
-                      // 该卷下的所有章节
-                      ...catalogue.list.map(
-                        (chapter) =>
-                            ListTile(
-                              // 紧凑模式
-                              dense: true,
-                              title: Text(
-                                chapter.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  color: theme.text,
-                                ),
-                              ),
-                              onTap: () {
-                                Navigator.pop(context);
-                                controller.goToChapter(chapter.chapterId);
-                              },
-                            ).backgroundColor(
-                              controller.chapterId == chapter.chapterId
-                                  ? theme.panelColor
-                                  : theme.background,
-                            ),
+                    if (catalogue.chapterId == null) {
+                      return Text(
+                      catalogue.name,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: theme.text,
+                        fontWeight: FontWeight.bold,
                       ),
-                    ].toColumn(crossAxisAlignment: CrossAxisAlignment.center);
+                      textAlign: TextAlign.center,
+                    )
+                        .constrained(width: double.infinity)
+                        .padding(top: 12, bottom: 8);
+                    }
+                    // 该卷下的所有章节
+                    return ListTile(
+                      // 紧凑模式
+                      dense: true,
+                      title: Text(
+                        catalogue.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: theme.text,
+                        ),
+                      ),
+                      onTap: () {
+                        Navigator.pop(context);
+                        controller.goToChapter(catalogue.chapterId!);
+                      },
+                    ).backgroundColor(
+                      controller.chapterId == catalogue.chapterId
+                          ? theme.panelColor
+                          : theme.background,
+                    );
                   },
                 )
                 // 滚动条

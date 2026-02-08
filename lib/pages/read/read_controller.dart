@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../models/book.dart';
 import '../../services/parse_catalogue.dart';
 import '../../services/parse_reader.dart';
@@ -56,8 +57,8 @@ class ReadController extends GetxController {
   final isLoading = true.obs;
 
   // 阅读设置
-  final fontSize = 18.obs; // 字体大小
-  final lineHeight = 1.8.obs; // 行间距
+  final fontSize = 20.obs; // 字体大小
+  final lineHeight = 2.2.obs; // 行间距
   final readTheme = Get.isDarkMode ? ReadTheme.dark.obs : ReadTheme.cream.obs; // 阅读主题（根据系统主题初始化）
   final pageMode = PageMode.slide.obs; // 翻页模式
 
@@ -68,7 +69,10 @@ class ReadController extends GetxController {
   Size screenSize = Size.zero;
 
   // 目录数据
-  final catalogue = <Catalogues>[].obs;
+  final catalogue = <Catalogue2>[].obs;
+  // 目录索引
+  final catalogueIndex = 0.obs;
+  // 目录加载状态
   final isCatalogueLoading = false.obs;
 
   @override
@@ -99,7 +103,17 @@ class ReadController extends GetxController {
     try {
       final content = await ParseReader.request(bookId, chapterId);
       bookContent.value = content;
-      print(jsonEncode(bookContent.value));
+      // 找到当前章节的索引
+      for (var index = 0; index < catalogue.length; index++) {
+        if (catalogue[index].chapterId == chapterId) {
+          catalogueIndex.value = index;
+          // 立即计算分页
+          if (screenSize.width > 0 && screenSize.height > 0) {
+            calculatePages();
+          }
+          return;
+        }
+      }
       // 如果屏幕尺寸已设置，立即计算分页
       if (screenSize.width > 0 && screenSize.height > 0) {
         calculatePages();
@@ -314,7 +328,7 @@ class ReadController extends GetxController {
 
   /// 增大字体
   void increaseFontSize() {
-    if (fontSize.value < 32) {
+    if (fontSize.value < 26) {
       fontSize.value += 2;
       ReadSettingsStore.saveFontSize(fontSize.value);
       calculatePages();
@@ -323,24 +337,17 @@ class ReadController extends GetxController {
 
   /// 减小字体
   void decreaseFontSize() {
-    if (fontSize.value > 12) {
+    if (fontSize.value > 20) {
       fontSize.value -= 2;
       ReadSettingsStore.saveFontSize(fontSize.value);
       calculatePages();
     }
   }
 
-  /// 调整行间距
-  void setLineHeight(double height) {
-    lineHeight.value = height.clamp(1.4, 2.0);
-    ReadSettingsStore.saveLineHeight(lineHeight.value);
-    calculatePages();
-  }
-
   /// 减小行间距
   void decreaseLineHeight() {
-    if (lineHeight.value > 1.2) {
-      lineHeight.value = (lineHeight.value - 0.1).clamp(1.4, 2.0);
+    if (lineHeight.value > 2.0) {
+      lineHeight.value = (lineHeight.value - 0.1).clamp(1.4, 2.5);
       ReadSettingsStore.saveLineHeight(lineHeight.value);
       calculatePages();
     }
@@ -378,14 +385,24 @@ class ReadController extends GetxController {
   void hideControls() {
     showControl.value = false;
   }
+  final ItemScrollController itemScrollController = ItemScrollController();
 
   /// 获取目录
   Future<void> getCatalogue() async {
-    if (catalogue.isNotEmpty) return;
+    if (catalogue.isNotEmpty) {
+      return;
+    };
 
     isCatalogueLoading.value = true;
     try {
       catalogue.value = await ParseCatalogue.request(bookId);
+// 找到当前章节的索引
+      for (var index = 0; index < catalogue.length; index++) {
+        if (catalogue[index].chapterId == chapterId) {
+          catalogueIndex.value = index;
+          return;
+        }
+      }
     } catch (e) {
       print('获取目录失败: $e');
     } finally {
