@@ -181,7 +181,7 @@ class HomePage extends StatelessWidget {
                 Text(item.lastChapterName ?? "", maxLines: 1, overflow: TextOverflow.ellipsis),
               ].toColumn(crossAxisAlignment: CrossAxisAlignment.start)
                   .expanded()
-            ].toRow(crossAxisAlignment: CrossAxisAlignment.start)
+            ].toRow(crossAxisAlignment: CrossAxisAlignment.start).decorated().gestures(onTap: () => toBookDetailPage(item.id))
         ],
       ).scrollable(scrollDirection: Axis.vertical)
     ].toColumn().padding(horizontal: 16,vertical: 12)

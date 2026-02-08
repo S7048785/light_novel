@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../models/book.dart';
+import '../../services/parse_catalogue.dart';
 import '../../services/parse_reader.dart';
 import '../../stores/read_settings_store.dart';
 
@@ -64,6 +67,10 @@ class ReadController extends GetxController {
   // 屏幕尺寸（用于分页计算）
   Size screenSize = Size.zero;
 
+  // 目录数据
+  final catalogue = <Catalogues>[].obs;
+  final isCatalogueLoading = false.obs;
+
   @override
   void onInit() {
     super.onInit();
@@ -88,12 +95,15 @@ class ReadController extends GetxController {
   /// 获取章节内容
   Future<void> fetchChapterContent() async {
     isLoading.value = true;
+    currentPage.value = 0; // 重置页码
     try {
-      // 等待设置加载完成
-      await _loadSettings();
       final content = await ParseReader.request(bookId, chapterId);
       bookContent.value = content;
-      // 分页会在设置屏幕尺寸后执行
+      print(jsonEncode(bookContent.value));
+      // 如果屏幕尺寸已设置，立即计算分页
+      if (screenSize.width > 0 && screenSize.height > 0) {
+        calculatePages();
+      }
     } catch (e) {
       print('获取章节内容失败: $e');
     } finally {
@@ -103,9 +113,10 @@ class ReadController extends GetxController {
 
   /// 设置屏幕尺寸并计算分页
   void setScreenSize(Size size) {
-    if (screenSize == size) return;
+    final wasZero = screenSize.width == 0;
     screenSize = size;
-    if (bookContent.value.content.isNotEmpty) {
+    if (wasZero && bookContent.value.content.isNotEmpty) {
+      // 首次设置屏幕尺寸且已有内容，计算分页
       calculatePages();
     }
   }
@@ -291,7 +302,7 @@ class ReadController extends GetxController {
   void setTheme(ReadTheme theme, BuildContext context) {
     if (theme == readTheme.value) return;
     readTheme.value = theme;
-    AdaptiveTheme.of(context).toggleThemeMode();
+    AdaptiveTheme.of(context).toggleThemeMode(useSystem: false);
 
     // 同步保存阅读设置
     ReadSettingsStore.saveFontSize(fontSize.value);
@@ -365,6 +376,27 @@ class ReadController extends GetxController {
 
   /// 隐藏控制栏
   void hideControls() {
+    showControl.value = false;
+  }
+
+  /// 获取目录
+  Future<void> getCatalogue() async {
+    if (catalogue.isNotEmpty) return;
+
+    isCatalogueLoading.value = true;
+    try {
+      catalogue.value = await ParseCatalogue.request(bookId);
+    } catch (e) {
+      print('获取目录失败: $e');
+    } finally {
+      isCatalogueLoading.value = false;
+    }
+  }
+
+  /// 跳转到章节
+  void goToChapter(String chapterId) {
+    this.chapterId = chapterId;
+    fetchChapterContent();
     showControl.value = false;
   }
 }

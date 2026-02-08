@@ -2,7 +2,6 @@
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:light_novel/theme/theme.dart';
 import 'package:styled_widget/styled_widget.dart';
 
 class MyPage extends StatelessWidget {

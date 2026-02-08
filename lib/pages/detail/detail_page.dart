@@ -136,6 +136,7 @@ class _DetailPageState extends State<DetailPage> {
                         Divider(),
                       ]
                       .toColumn(crossAxisAlignment: CrossAxisAlignment.start)
+                      .scrollable()
                       .padding(horizontal: 16, vertical: 16)
                       .decorated(
                         borderRadius: BorderRadius.vertical(
@@ -148,9 +149,11 @@ class _DetailPageState extends State<DetailPage> {
                       .expanded(),
                 ]
                 .toColumn(crossAxisAlignment: CrossAxisAlignment.center)
-                .padding(top: 60);
+                .padding(top: 60)
+            ;
           }),
-        ),
+        )
+        ,
 
         Positioned(
           top: 16,

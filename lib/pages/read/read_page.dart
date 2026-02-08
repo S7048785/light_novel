@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:light_novel/theme/theme.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'read_controller.dart';
 
@@ -23,6 +24,7 @@ class _ReadPageState extends State<ReadPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: controller.readTheme.value.background,
       body: Obx(() {
         if (controller.isLoading.value) {
           return Container(
@@ -57,13 +59,10 @@ class _ReadPageState extends State<ReadPage> {
               child: Container(
                 color: theme.background,
                 child: Stack(
-                  children: [
-                    _buildPageView(),
-                    _buildControlPanel(),
-                  ],
+                  children: [_buildPageView(), _buildControlPanel()],
                 ),
               ),
-            );
+            ).fractionallySizedBox(heightFactor: 1.0);
           },
         );
       }),
@@ -103,7 +102,12 @@ class _ReadPageState extends State<ReadPage> {
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.only(left: 16, right: 16, top: 40, bottom: 10),
+        padding: const EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 40,
+          bottom: 10,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -133,13 +137,19 @@ class _ReadPageState extends State<ReadPage> {
 
   /// 构建单页内容
   Widget _buildPageContent(String content, int index) {
+
     final theme = controller.readTheme.value;
     final isFirstPage = index == 0;
 
     return Container(
       color: theme.background,
       child: Padding(
-        padding: const EdgeInsets.only(left: 16, right: 16, top: 40, bottom: 10),
+        padding: const EdgeInsets.only(
+          left: 16,
+          right: 16,
+          top: 40,
+          bottom: 10,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -211,19 +221,9 @@ class _ReadPageState extends State<ReadPage> {
           ),
         ),
         // 顶部栏
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: _buildTopBar(theme),
-        ),
+        Positioned(top: 0, left: 0, right: 0, child: _buildTopBar(theme)),
         // 底部栏
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: _buildBottomBar(theme),
-        ),
+        Positioned(bottom: 0, left: 0, right: 0, child: _buildBottomBar(theme)),
       ],
     );
   }
@@ -322,7 +322,9 @@ class _ReadPageState extends State<ReadPage> {
                 decoration: BoxDecoration(
                   color: theme.background,
                   border: Border.all(
-                    color: isSelected ? Colors.blue : theme.text.withValues(alpha: 0.3),
+                    color: isSelected
+                        ? Colors.blue
+                        : theme.text.withValues(alpha: 0.3),
                     width: isSelected ? 2 : 1,
                   ),
                   borderRadius: BorderRadius.circular(6),
@@ -333,7 +335,9 @@ class _ReadPageState extends State<ReadPage> {
                     style: TextStyle(
                       color: theme.text,
                       fontSize: 14,
-                      fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                      fontWeight: isSelected
+                          ? FontWeight.bold
+                          : FontWeight.normal,
                     ),
                   ),
                 ),
@@ -358,14 +362,20 @@ class _ReadPageState extends State<ReadPage> {
           onPressed: controller.decreaseFontSize,
           constraints: BoxConstraints.tightFor(width: 36, height: 36),
         ),
-        Obx(() => SizedBox(
-          width: 36,
-          child: Text(
-            '${controller.fontSize.value}',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: theme.text),
-            textAlign: TextAlign.center,
+        Obx(
+          () => SizedBox(
+            width: 36,
+            child: Text(
+              '${controller.fontSize.value}',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: theme.text,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
-        )),
+        ),
         IconButton(
           icon: Icon(Icons.add, color: theme.text, size: 20),
           onPressed: controller.increaseFontSize,
@@ -380,14 +390,20 @@ class _ReadPageState extends State<ReadPage> {
           onPressed: controller.decreaseLineHeight,
           constraints: BoxConstraints.tightFor(width: 36, height: 36),
         ),
-        Obx(() => SizedBox(
-          width: 36,
-          child: Text(
-            controller.lineHeight.value.toStringAsFixed(1),
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: theme.text),
-            textAlign: TextAlign.center,
+        Obx(
+          () => SizedBox(
+            width: 36,
+            child: Text(
+              controller.lineHeight.value.toStringAsFixed(1),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: theme.text,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ),
-        )),
+        ),
         IconButton(
           icon: Icon(Icons.add, color: theme.text, size: 20),
           onPressed: controller.increaseLineHeight,
@@ -413,14 +429,19 @@ class _ReadPageState extends State<ReadPage> {
                 controller.togglePageMode();
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected
                       ? Colors.blue.withValues(alpha: 0.3)
                       : theme.text.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(4),
                   border: Border.all(
-                    color: isSelected ? Colors.blue : theme.text.withValues(alpha: 0.2),
+                    color: isSelected
+                        ? Colors.blue
+                        : theme.text.withValues(alpha: 0.2),
                     width: 1,
                   ),
                 ),
@@ -456,14 +477,14 @@ class _ReadPageState extends State<ReadPage> {
           ),
           const SizedBox(width: 16),
           // 目录
-          _buildNavButton(
-            icon: Icons.list,
-            label: '目录',
-            onPressed: () {
-              // TODO: 显示目录
-            },
-            theme: theme,
-          ).expanded(),
+          Expanded(
+            child: _buildNavButton(
+              icon: Icons.list,
+              label: '目录',
+              onPressed: () => showCatalogue(theme),
+              theme: theme,
+            ),
+          ),
           const SizedBox(width: 16),
           // 下一章
           Expanded(
@@ -505,14 +526,93 @@ class _ReadPageState extends State<ReadPage> {
             if (isRight) const SizedBox(width: 4),
             Icon(icon, color: theme.text, size: 20),
             const SizedBox(width: 4),
-            Text(
-              label,
-              style: TextStyle(color: theme.text, fontSize: 14),
-            ),
+            Text(label, style: TextStyle(color: theme.text, fontSize: 14)),
             if (!isRight) const SizedBox(width: 4),
           ],
         ),
       ),
+    );
+  }
+
+  void showCatalogue(ReadTheme theme) {
+    controller.getCatalogue();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: theme.background,
+      isScrollControlled: true,
+      builder: (context) {
+        return Obx(() {
+          if (controller.isCatalogueLoading.value) {
+            return CircularProgressIndicator().center();
+          }
+          return [
+            // 标题栏
+            [
+                  Text("目录", style: TextStyle(fontSize: 18, color: theme.text)),
+                  IconButton(
+                    icon: Icon(Icons.close),
+                    color: theme.text,
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ]
+                .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
+                .padding(horizontal: 16, vertical: 6),
+            // 章节列表
+            ListView.builder(
+                  itemCount: controller.catalogue.length,
+                  itemBuilder: (context, index) {
+                    final catalogue = controller.catalogue[index];
+                    return [
+                      // 卷名
+                      Text(
+                            catalogue.name,
+                            style: TextStyle(
+                              fontSize: 16,
+                              color: theme.text,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            textAlign: TextAlign.center,
+                          )
+                          .constrained(width: double.infinity)
+                          .padding(top: 12, bottom: 8)
+                          ,
+                      // 该卷下的所有章节
+                      ...catalogue.list.map(
+                        (chapter) =>
+                            ListTile(
+                              // 紧凑模式
+                              dense: true,
+                              title: Text(
+                                chapter.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: theme.text,
+                                ),
+                              ),
+                              onTap: () {
+                                Navigator.pop(context);
+                                controller.goToChapter(chapter.chapterId);
+                              },
+                            ).backgroundColor(
+                              controller.chapterId == chapter.chapterId
+                                  ? theme.panelColor
+                                  : theme.background,
+                            ),
+                      ),
+                    ].toColumn(crossAxisAlignment: CrossAxisAlignment.center);
+                  },
+                )
+                // 滚动条
+                .parent(({required Widget child}) => Scrollbar(child: child))
+                .paddingOnly(bottom: 16)
+                // 填充
+                .expanded(),
+          ].toColumn();
+        }).fractionallySizedBox(heightFactor: 0.8);
+      },
     );
   }
 }

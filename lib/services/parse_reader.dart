@@ -24,7 +24,9 @@ class ParseReader {
     dom.Document doc = parse(htmlString);
 
     final title = doc.querySelector("#title")!.text;
-    final content = doc.querySelector("#content")!.text;
+    final content = doc.querySelector("#content")!.text
+        .replaceFirst("\n本文来自 轻小说文库(http://www.wenku8.com)", "");
+
     final prevChapter = doc.documentElement!.queryXPath('//*[@id="foottext"]/a[3]').node!.attributes["href"]!;
     final nextChapter = doc.documentElement!.queryXPath('//*[@id="foottext"]/a[4]').node!.attributes["href"]!;
 
