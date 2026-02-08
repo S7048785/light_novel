@@ -36,6 +36,12 @@ class ReadController extends GetxController {
   late String bookId;
   late String chapterId;
 
+  // 翻页控制器（用于滑动模式）
+  final pageController = PageController();
+
+  // 滚动控制器（用于滚动模式）
+  final scrollController = ScrollController();
+
   // 当前章节内容
   final bookContent = BookContent(
     title: '',
@@ -86,6 +92,13 @@ class ReadController extends GetxController {
 
     // 根据系统主题设置阅读主题
     readTheme.value = Get.isDarkMode ? ReadTheme.dark : ReadTheme.cream;
+  }
+
+  @override
+  void onClose() {
+    pageController.dispose();
+    scrollController.dispose();
+    super.onClose();
   }
 
   /// 加载设置
@@ -267,6 +280,10 @@ class ReadController extends GetxController {
   void nextPage() {
     if (currentPage.value < totalPages.value - 1) {
       currentPage.value++;
+      pageController.nextPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeIn,
+      );
     } else if (bookContent.value.nextChapter.isNotEmpty) {
       _loadNextChapter();
     }
@@ -276,6 +293,10 @@ class ReadController extends GetxController {
   void previousPage() {
     if (currentPage.value > 0) {
       currentPage.value--;
+      pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeIn,
+      );
     } else if (bookContent.value.prevChapter.isNotEmpty) {
       _loadPrevChapter();
     }
@@ -285,7 +306,17 @@ class ReadController extends GetxController {
   void jumpToPage(int page) {
     if (page >= 0 && page < totalPages.value) {
       currentPage.value = page;
+      pageController.jumpToPage(page);
     }
+  }
+
+  /// 滚动到指定位置（滚动模式用）
+  void scrollTo(double offset) {
+    scrollController.animateTo(
+      offset,
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.linear,
+    );
   }
 
   /// 加载下一章
@@ -367,7 +398,6 @@ class ReadController extends GetxController {
     final modes = PageMode.values;
     final currentIndex = modes.indexOf(pageMode.value);
     pageMode.value = modes[(currentIndex + 1) % modes.length];
-    print("^^^^^^^ ${pageMode.value}");
     ReadSettingsStore.savePageMode(pageMode.value);
   }
 

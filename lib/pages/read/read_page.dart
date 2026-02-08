@@ -46,27 +46,75 @@ class _ReadPageState extends State<ReadPage> {
               });
             }
 
+            final screenWidth = constraints.maxWidth;
+            final screenHeight = constraints.maxHeight;
+
             return GestureDetector(
-              onTap: controller.toggleControl,
-              onHorizontalDragEnd: (details) {
-                if (controller.pageMode.value == PageMode.scroll) return;
-                if (details.primaryVelocity! > 0) {
-                  controller.previousPage();
-                } else if (details.primaryVelocity! < 0) {
-                  controller.nextPage();
-                }
-              },
+              onTapUp: (details) => _handleTap(details, screenWidth, screenHeight),
               child: Container(
                 color: theme.background,
                 child: Stack(
-                  children: [_buildPageView(), _buildControlPanel()],
+                  children: [
+                    _buildPageView(),
+                    _buildControlPanel(),
+                  ],
                 ),
               ),
-            ).fractionallySizedBox(heightFactor: 1.0);
+            );
           },
         );
       }),
     );
+  }
+
+  /// 处理点击事件（根据翻页模式判定区域）
+  void _handleTap(TapUpDetails details, double width, double height) {
+    // 如果控制面板已显示，点击任意位置关闭
+    if (controller.showControl.value) {
+      controller.hideControls();
+      return;
+    }
+
+    final localPosition = details.localPosition;
+    final isSlideMode = controller.pageMode.value == PageMode.slide;
+
+    if (isSlideMode) {
+      // 平移模式：点击左侧1/3上一页，点击右侧1/3下一页，点击中间显示菜单
+      if (localPosition.dx < width / 3) {
+        // 点击左侧：上一页
+        controller.previousPage();
+      } else if (localPosition.dx > width * 2 / 3) {
+        // 点击右侧：下一页
+        controller.nextPage();
+      } else {
+        // 点击中间：显示控制面板
+        controller.toggleControl();
+      }
+    } else {
+      // 滚动模式：点击顶部1/3向上滚动，点击底部1/3向下滚动，点击中间显示菜单
+      if (localPosition.dy < height / 3) {
+        // 点击顶部：向上滚动
+        _scrollUp(height);
+      } else if (localPosition.dy > height * 2 / 3) {
+        // 点击底部：向下滚动
+        _scrollDown(height);
+      } else {
+        // 点击中间：显示控制面板
+        controller.toggleControl();
+      }
+    }
+  }
+
+  /// 向上滚动（屏幕高度的 80%）
+  void _scrollUp(double height) {
+    final offset = controller.scrollController.offset - height * 0.8;
+    controller.scrollTo(offset.clamp(0.0, controller.scrollController.position.maxScrollExtent));
+  }
+
+  /// 向下滚动（屏幕高度的 80%）
+  void _scrollDown(double height) {
+    final offset = controller.scrollController.offset + height * 0.8;
+    controller.scrollTo(offset.clamp(0.0, controller.scrollController.position.maxScrollExtent));
   }
 
   /// 构建翻页视图
@@ -84,7 +132,7 @@ class _ReadPageState extends State<ReadPage> {
   /// 构建滑动翻页 (PageView)
   Widget _buildSlidePageView() {
     return PageView.builder(
-      controller: PageController(initialPage: controller.currentPage.value),
+      controller: controller.pageController,
       onPageChanged: (page) {
         controller.jumpToPage(page);
       },
@@ -101,6 +149,7 @@ class _ReadPageState extends State<ReadPage> {
     final allContent = controller.pages.join('\n\n');
 
     return SingleChildScrollView(
+      controller: controller.scrollController,
       child: Padding(
         padding: const EdgeInsets.only(
           left: 16,
@@ -547,70 +596,69 @@ class _ReadPageState extends State<ReadPage> {
 
           // 延迟滚动到当前章节
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            controller.itemScrollController.jumpTo(
+            controller.itemScrollController.scrollTo(
               index: controller.catalogueIndex.value,
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeInOutCubic,
             );
           });
 
           return [
             // 标题栏
             [
-                  Text("目录", style: TextStyle(fontSize: 18, color: theme.text)),
-                  IconButton(
-                    icon: Icon(Icons.close),
-                    color: theme.text,
-                    onPressed: () => Navigator.pop(context),
-                  ),
-                ]
+              Text("目录", style: TextStyle(fontSize: 18, color: theme.text)),
+              IconButton(
+                icon: Icon(Icons.close),
+                color: theme.text,
+                onPressed: () => Navigator.pop(context),
+              ),
+            ]
                 .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
                 .padding(horizontal: 16, vertical: 6),
             // 章节列表
             ScrollablePositionedList.builder(
-                  itemScrollController: controller.itemScrollController,
-                  itemCount: controller.catalogue.length,
-                  itemBuilder: (context, index) {
-                    final catalogue = controller.catalogue[index];
-                    if (catalogue.chapterId == null) {
-                      return Text(
-                      catalogue.name,
-                      style: TextStyle(
-                        fontSize: 16,
-                        color: theme.text,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      textAlign: TextAlign.center,
-                    )
-                        .constrained(width: double.infinity)
-                        .padding(top: 12, bottom: 8);
-                    }
-                    // 该卷下的所有章节
-                    return ListTile(
-                      // 紧凑模式
-                      dense: true,
-                      title: Text(
-                        catalogue.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16,
-                          color: theme.text,
-                        ),
-                      ),
-                      onTap: () {
-                        Navigator.pop(context);
-                        controller.goToChapter(catalogue.chapterId!);
-                      },
-                    ).backgroundColor(
-                      controller.chapterId == catalogue.chapterId
-                          ? theme.panelColor
-                          : theme.background,
-                    );
+              itemScrollController: controller.itemScrollController,
+              itemCount: controller.catalogue.length,
+              itemBuilder: (context, index) {
+                final catalogue = controller.catalogue[index];
+                if (catalogue.chapterId == null) {
+                  return Text(
+                    catalogue.name,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: theme.text,
+                      fontWeight: FontWeight.bold,
+                    ),
+                    textAlign: TextAlign.center,
+                  )
+                      .constrained(width: double.infinity)
+                      .padding(top: 12, bottom: 8);
+                }
+                // 该卷下的所有章节
+                return ListTile(
+                  dense: true,
+                  title: Text(
+                    catalogue.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: theme.text,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    controller.goToChapter(catalogue.chapterId!);
                   },
-                )
-                // 滚动条
+                ).backgroundColor(
+                  controller.chapterId == catalogue.chapterId
+                      ? theme.panelColor
+                      : theme.background,
+                );
+              },
+            )
                 .parent(({required Widget child}) => Scrollbar(child: child))
                 .paddingOnly(bottom: 16)
-                // 填充
                 .expanded(),
           ].toColumn();
         }).fractionallySizedBox(heightFactor: 0.8);
