@@ -101,10 +101,10 @@ class _UncoverReaderState extends State<UncoverReader>
                   ),
                 ],
               ),
-              child: _buildPageContent(
+              child: Obx(() => _buildPageContent(
                 controller.pages[controller.currentPage.value],
                 controller.currentPage.value,
-              ),
+              )),
             ),
           ),
         ],

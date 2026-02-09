@@ -308,7 +308,7 @@ class ReadController extends GetxController {
   void jumpToPage(int page) {
     if (page >= 0 && page < totalPages.value) {
       currentPage.value = page;
-      pageController.jumpToPage(page);
+      scrollController.jumpTo(page.toDouble());
     }
   }
 

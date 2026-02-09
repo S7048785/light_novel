@@ -263,10 +263,51 @@ class _ReadPageState extends State<ReadPage> {
             const Gap(12),
             // 翻页模式
             _buildPageModeSelector(theme),
-          ].toRow()
+          ].toRow(),
+          const Gap(12),
+          // 页数滑块
+          _buildPageSlider(theme),
         ],
       ),
     );
+  }
+
+  /// 构建页数滑块（仅平移模式可用）
+  Widget _buildPageSlider(ReadTheme theme) {
+    // 只在平移模式下显示
+    if (controller.pageMode.value != PageMode.slide) {
+      return const SizedBox.shrink();
+    }
+
+    return Obx(() {
+      final currentPage = controller.currentPage.value;
+      final totalPages = controller.totalPages.value;
+
+      if (totalPages <= 0) {
+        return const SizedBox.shrink();
+      }
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // 显示当前页码
+          Text(
+            '第 ${currentPage + 1} / $totalPages 页',
+            style: TextStyle(fontSize: 14, color: theme.text),
+          ),
+          Slider(
+            value: currentPage.toDouble(),
+            min: 0,
+            max: (totalPages - 1).toDouble(),
+            activeColor: Colors.blue,
+            inactiveColor: theme.text.withValues(alpha: 0.2),
+            onChanged: (value) {
+              controller.currentPage.value = value.toInt();
+            },
+          ),
+        ],
+      );
+    });
   }
 
   /// 构建主题选择器
