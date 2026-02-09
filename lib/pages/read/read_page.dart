@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
+import 'package:light_novel/pages/read/widgets/UncoverReader.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:styled_widget/styled_widget.dart';
 import 'read_controller.dart';
@@ -77,19 +78,7 @@ class _ReadPageState extends State<ReadPage> {
     final localPosition = details.localPosition;
     final isSlideMode = controller.pageMode.value == PageMode.slide;
 
-    if (isSlideMode) {
-      // 平移模式：点击左侧1/3上一页，点击右侧1/3下一页，点击中间显示菜单
-      if (localPosition.dx < width / 3) {
-        // 点击左侧：上一页
-        controller.previousPage();
-      } else if (localPosition.dx > width * 2 / 3) {
-        // 点击右侧：下一页
-        controller.nextPage();
-      } else {
-        // 点击中间：显示控制面板
-        controller.toggleControl();
-      }
-    } else {
+    if (!isSlideMode) {
       // 滚动模式：点击顶部1/3向上滚动，点击底部1/3向下滚动，点击中间显示菜单
       if (localPosition.dy < height / 3) {
         // 点击顶部：向上滚动
@@ -125,63 +114,11 @@ class _ReadPageState extends State<ReadPage> {
     return Obx(() {
       switch (controller.pageMode.value) {
         case PageMode.slide:
-          return _buildSlidePageView();
+          return UncoverReader();
         case PageMode.scroll:
           return _buildScrollView();
       }
     });
-  }
-
-  /// 构建滑动翻页 (PageView)
-  Widget _buildSlidePageView() {
-    return PageView.builder(
-      controller: controller.pageController,
-      itemCount: controller.pages.length,
-      itemBuilder: (context, index) {
-        return AnimatedBuilder(
-          animation: controller.pageController,
-          builder: (context, child) {
-            double value = 0.0;
-            if (controller.pageController.position.haveDimensions) {
-              value = index - controller.pageController.page!;
-            }
-
-            // 核心变换逻辑：左边的页面不动，右边的页面覆盖滑动
-            double translationX = 0.0;
-            if (value > 0) {
-              // 右侧页面（下一页），偏移到左边覆盖当前页
-              translationX = value * MediaQuery.of(context).size.width;
-            } else if (value < 0) {
-              // 左侧页面（上一页），保持不动
-              translationX = 0;
-            }
-            // 左侧阴影效果（当下一页覆盖当前页时显示）
-            final showShadow = value < 0 && value > -1;
-            return Transform.translate(
-              offset: Offset(translationX, 0),
-
-              child: Opacity(
-                opacity: 1.0,
-                 child: Container(
-               decoration: showShadow
-                   ? BoxDecoration(
-                       boxShadow: [
-                         BoxShadow(
-                               color: Colors.black26,
-                               blurRadius: 20,
-                               offset: Offset(-5, 0),
-                         ),
-                       ],
-                     )
-                   : null,
-               child: _buildPageContent(controller.pages[index], index),
-             ),
-           ),
-            );
-          },
-        );
-      },
-    );
   }
 
   /// 构建滚动翻页 (ListView)
@@ -215,63 +152,6 @@ class _ReadPageState extends State<ReadPage> {
               style: TextStyle(
                 fontSize: controller.fontSize.value.toDouble(),
                 color: theme.text,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 构建单页内容
-  Widget _buildPageContent(String content, int index) {
-    final theme = controller.readTheme.value;
-    final isFirstPage = index == 0;
-
-    return Container(
-      color: theme.background,
-      child: Padding(
-        padding: const EdgeInsets.only(
-          left: 16,
-          right: 16,
-          top: 40,
-          bottom: 10,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (isFirstPage)
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    controller.bookContent.value.title,
-                    style: TextStyle(
-                      fontSize: controller.fontSize.value + 4,
-                      fontWeight: FontWeight.bold,
-                      color: theme.text,
-                    ),
-                  ),
-                ],
-              ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: Text(
-                content,
-                style: TextStyle(
-                  fontSize: controller.fontSize.value.toDouble(),
-                  color: theme.text,
-                ),
-              ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: Text(
-                '${index + 1} / ${controller.pages.length}',
-                style: TextStyle(
-                  fontSize: 14,
-                  color: theme.text.withValues(alpha: 0.6),
-                ),
               ),
             ),
           ],
@@ -376,12 +256,14 @@ class _ReadPageState extends State<ReadPage> {
         children: [
           // 主题选择
           _buildThemeSelector(theme),
-          const SizedBox(height: 12),
-          // 字体大小
-          _buildFontSizeControl(theme),
-          const SizedBox(height: 12),
-          // 翻页模式
-          _buildPageModeSelector(theme),
+          const Gap(12),
+          [
+            // 字体大小
+            _buildFontSizeControl(theme),
+            const Gap(12),
+            // 翻页模式
+            _buildPageModeSelector(theme),
+          ].toRow()
         ],
       ),
     );
@@ -510,7 +392,7 @@ class _ReadPageState extends State<ReadPage> {
       _buildNavButton(
         icon: Icons.chevron_left,
         label: '上一章',
-        onPressed: controller.previousPage,
+        onPressed: controller.loadPrevChapter,
         theme: theme,
       ).expanded(),
       const Gap(16),
@@ -526,7 +408,7 @@ class _ReadPageState extends State<ReadPage> {
       _buildNavButton(
         icon: Icons.chevron_right,
         label: '下一章',
-        onPressed: controller.nextPage,
+        onPressed: controller.loadNextChapter,
         theme: theme,
         isRight: true,
       ).expanded(),
@@ -581,11 +463,13 @@ class _ReadPageState extends State<ReadPage> {
 
           // 延迟滚动到当前章节
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            controller.itemScrollController.scrollTo(
-              index: controller.catalogueIndex.value,
-              duration: const Duration(milliseconds: 500),
-              curve: Curves.easeInOutCubic,
-            );
+            if (controller.catalogue.length > 14) {
+              controller.itemScrollController.scrollTo(
+                index: controller.catalogueIndex.value,
+                duration: const Duration(milliseconds: 500),
+                curve: Curves.easeInOutCubic,
+              );
+            }
           });
 
           return [

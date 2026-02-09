@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:adaptive_theme/adaptive_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -290,8 +288,6 @@ class ReadController extends GetxController {
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeIn,
       );
-    } else if (bookContent.value.nextChapter.isNotEmpty) {
-      _loadNextChapter();
     }
   }
 
@@ -325,17 +321,6 @@ class ReadController extends GetxController {
     );
   }
 
-  /// 加载下一章
-  void _loadNextChapter() {
-    final nextUrl = bookContent.value.nextChapter;
-    if (nextUrl.isNotEmpty) {
-      final match = RegExp(r'/(\d+)\.htm').firstMatch(nextUrl);
-      if (match != null) {
-        chapterId = match.group(1)!;
-        fetchChapterContent();
-      }
-    }
-  }
 
   /// 加载上一章
   void _loadPrevChapter() {
@@ -432,5 +417,17 @@ class ReadController extends GetxController {
     this.chapterId = chapterId;
     fetchChapterContent();
     showControl.value = false;
+  }
+
+  void loadNextChapter() {
+    if (!bookContent.value.nextChapter.endsWith('index.htm')) {
+      goToChapter(bookContent.value.nextChapter);
+    }
+  }
+
+  void loadPrevChapter() {
+    if (!bookContent.value.prevChapter.endsWith('index.htm')) {
+      goToChapter(bookContent.value.prevChapter);
+    }
   }
 }
