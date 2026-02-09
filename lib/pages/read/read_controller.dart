@@ -138,10 +138,9 @@ class ReadController extends GetxController {
 
   /// 设置屏幕尺寸并计算分页
   void setScreenSize(Size size) {
-    final wasZero = screenSize.width == 0;
     screenSize = size;
-    if (wasZero && bookContent.value.contents.isNotEmpty) {
-      // 首次设置屏幕尺寸且已有内容，计算分页
+    if (bookContent.value.contents.isNotEmpty) {
+      // 有内容就计算分页
       calculatePages();
     }
   }
@@ -156,7 +155,7 @@ class ReadController extends GetxController {
     // 基础边距
     final horizontalPadding = 32.0; // 16 * 2
     final baseVerticalPadding = 80.0; // 40 * 2 顶部底部 padding
-    final pageNumberHeight = 20.0; // 页码区域高度
+    final pageNumberHeight = 30.0; // 页码区域高度
 
     // 根据字体大小动态调整边距
     final fontSizeDp = fontSize.value.toDouble();
@@ -166,7 +165,7 @@ class ReadController extends GetxController {
 
     final contentWidth = screenSize.width - horizontalPadding;
     // 可用内容高度 = 屏幕高度 - 基础边距 - 页码区域
-    final availableHeight = screenSize.height - baseVerticalPadding - 0;
+    final availableHeight = screenSize.height - baseVerticalPadding - pageNumberHeight - 150; // 150不能动, 因为_buildPageContent里的padding的top和bottom已提前设置
 
     // 创建 TextPainter
     final painter = TextPainter(
@@ -203,9 +202,16 @@ class ReadController extends GetxController {
       painter.text = TextSpan(text: testText, style: textStyle);
       painter.layout(maxWidth: contentWidth);
 
-      if (painter.height <= currentPageHeightLimit) {
+      if (painter.height < currentPageHeightLimit) {
         // 当前段落可以添加到这个页面
         currentPageText = testText;
+      } else if (painter.height == currentPageHeightLimit) {
+        // 恰好填满页面，添加并保存
+        currentPageText = testText;
+        pages.add(currentPageText);
+        currentPageText = '';
+        isFirstPage = false;
+        currentPageHeightLimit = normalPageHeight;
       } else {
         // 当前段落会使页面溢出
         if (currentPageText.isNotEmpty) {
@@ -252,8 +258,12 @@ class ReadController extends GetxController {
       painter.text = TextSpan(text: testText, style: textStyle);
       painter.layout(maxWidth: maxWidth);
 
-      if (painter.height <= maxHeight) {
+      if (painter.height < maxHeight) {
         currentText = testText;
+      } else if (painter.height == maxHeight) {
+        // 恰好填满页面
+        pages.add(testText);
+        return '';
       } else {
         // 当前字符导致溢出
         if (currentText.isNotEmpty) {
