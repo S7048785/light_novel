@@ -24,13 +24,18 @@ class ParseReader {
     dom.Document doc = parse(htmlString);
 
     final title = doc.querySelector("#title")!.text;
-    final content = doc.querySelector("#content")!.text
-        .replaceFirst("\n本文来自 轻小说文库(http://www.wenku8.com)", "");
+    // final content = doc.querySelector("#content")!.text
+    //     .replaceFirst("\n本文来自 轻小说文库(http://www.wenku8.com)", "");
+    final contentSelector = doc.querySelector("#content")!;
+    var contentList = <String>[];
+    for( var i = 2; i < contentSelector.nodes.length; i += 4 ) {
+      contentList.add(contentSelector.nodes[i].text!.replaceFirst("\n", "").replaceAll(" ", ""));
+    }
 
     final prevChapter = doc.documentElement!.queryXPath('//*[@id="foottext"]/a[3]').node!.attributes["href"]!;
     final nextChapter = doc.documentElement!.queryXPath('//*[@id="foottext"]/a[4]').node!.attributes["href"]!;
 
-    return BookContent(title: title, content: content, prevChapter: prevChapter, nextChapter: nextChapter);
+    return BookContent(title: title, contents: contentList, prevChapter: prevChapter, nextChapter: nextChapter);
   }
 
 }

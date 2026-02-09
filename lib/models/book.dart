@@ -154,27 +154,27 @@ class Catalogue2 {
 
 class BookContent {
   String title;
-  String content;
+  List<String> contents;
   String prevChapter;
   String nextChapter;
 
   BookContent({
     required this.title,
-    required this.content,
+    required this.contents,
     required this.prevChapter,
     required this.nextChapter,
   });
 
   factory BookContent.fromJson(Map<String, dynamic> json) => BookContent(
     title: json['title'],
-    content: json['content'],
+    contents: json['content'],
     prevChapter: json['prevChapter'],
     nextChapter: json['nextChapter'],
   );
 
   Map<String, dynamic> toJson() => {
     'title': title,
-    'content': content,
+    'content': contents,
     'prevChapter': prevChapter,
     'nextChapter': nextChapter,
   };

@@ -45,7 +45,7 @@ class ReadController extends GetxController {
   // 当前章节内容
   final bookContent = BookContent(
     title: '',
-    content: '',
+    contents: [],
     prevChapter: '',
     nextChapter: '',
   ).obs;
@@ -64,7 +64,6 @@ class ReadController extends GetxController {
 
   // 阅读设置
   final fontSize = 20.obs; // 字体大小
-  final lineHeight = 2.2.obs; // 行间距
   final readTheme = Get.isDarkMode ? ReadTheme.dark.obs : ReadTheme.cream.obs; // 阅读主题（根据系统主题初始化）
   final pageMode = PageMode.slide.obs; // 翻页模式
 
@@ -105,7 +104,6 @@ class ReadController extends GetxController {
   Future<void> _loadSettings() async {
     final settings = await ReadSettingsStore.loadAllSettings();
     fontSize.value = settings.fontSize;
-    lineHeight.value = settings.lineHeight;
     pageMode.value = settings.pageMode;
   }
 
@@ -142,7 +140,7 @@ class ReadController extends GetxController {
   void setScreenSize(Size size) {
     final wasZero = screenSize.width == 0;
     screenSize = size;
-    if (wasZero && bookContent.value.content.isNotEmpty) {
+    if (wasZero && bookContent.value.contents.isNotEmpty) {
       // 首次设置屏幕尺寸且已有内容，计算分页
       calculatePages();
     }
@@ -150,7 +148,7 @@ class ReadController extends GetxController {
 
   /// 使用 TextPainter 计算分页
   void calculatePages() {
-    if (bookContent.value.content.isEmpty) return;
+    if (bookContent.value.contents.isEmpty) return;
     if (screenSize.width == 0 || screenSize.height == 0) return;
 
     pages.clear();
@@ -158,18 +156,17 @@ class ReadController extends GetxController {
     // 基础边距
     final horizontalPadding = 32.0; // 16 * 2
     final baseVerticalPadding = 80.0; // 40 * 2 顶部底部 padding
-    final pageNumberHeight = 30.0; // 页码区域高度
+    final pageNumberHeight = 20.0; // 页码区域高度
 
     // 根据字体大小动态调整边距
     final fontSizeDp = fontSize.value.toDouble();
-    final lineHeightDp = lineHeight.value;
 
     // 标题高度估计（第一页需要）
-    final titleHeight = fontSizeDp * 1.5; // 标题字体 + 间距
+    final titleHeight = fontSizeDp; // 标题字体
 
     final contentWidth = screenSize.width - horizontalPadding;
     // 可用内容高度 = 屏幕高度 - 基础边距 - 页码区域
-    final availableHeight = screenSize.height - baseVerticalPadding - pageNumberHeight;
+    final availableHeight = screenSize.height - baseVerticalPadding - 0;
 
     // 创建 TextPainter
     final painter = TextPainter(
@@ -188,12 +185,11 @@ class ReadController extends GetxController {
 
     final textStyle = TextStyle(
       fontSize: fontSizeDp,
-      height: lineHeightDp,
       color: readTheme.value.text,
     );
 
-    // 按段落分割文本
-    final paragraphs = bookContent.value.content.split(RegExp(r'\n+')).where((p) => p.trim().isNotEmpty).toList();
+    // 直接使用 contents（已按行分割的数组），过滤空行
+    final paragraphs = bookContent.value.contents.where((p) => p.trim().isNotEmpty).toList();
 
     String currentPageText = '';
     bool isFirstPage = true;
@@ -203,7 +199,7 @@ class ReadController extends GetxController {
       if (paragraph.trim().isEmpty) continue;
 
       // 测试添加这个段落是否会超出页面
-      final testText = currentPageText.isEmpty ? paragraph : '$currentPageText\n$paragraph';
+      final testText = currentPageText.isEmpty ? paragraph : '$currentPageText\n\n$paragraph';
       painter.text = TextSpan(text: testText, style: textStyle);
       painter.layout(maxWidth: contentWidth);
 
@@ -351,7 +347,6 @@ class ReadController extends GetxController {
 
     // 同步保存阅读设置
     ReadSettingsStore.saveFontSize(fontSize.value);
-    ReadSettingsStore.saveLineHeight(lineHeight.value);
     ReadSettingsStore.savePageMode(pageMode.value);
 
     calculatePages();
@@ -368,27 +363,9 @@ class ReadController extends GetxController {
 
   /// 减小字体
   void decreaseFontSize() {
-    if (fontSize.value > 20) {
+    if (fontSize.value > 13) {
       fontSize.value -= 2;
       ReadSettingsStore.saveFontSize(fontSize.value);
-      calculatePages();
-    }
-  }
-
-  /// 减小行间距
-  void decreaseLineHeight() {
-    if (lineHeight.value > 2.0) {
-      lineHeight.value = (lineHeight.value - 0.1).clamp(1.4, 2.5);
-      ReadSettingsStore.saveLineHeight(lineHeight.value);
-      calculatePages();
-    }
-  }
-
-  /// 增大行间距
-  void increaseLineHeight() {
-    if (lineHeight.value < 2.5) {
-      lineHeight.value = (lineHeight.value + 0.1).clamp(1.4, 2.5);
-      ReadSettingsStore.saveLineHeight(lineHeight.value);
       calculatePages();
     }
   }

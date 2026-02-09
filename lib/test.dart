@@ -237,13 +237,27 @@ Future<void> parseReader() async {
 
   final title = doc.querySelector("#title")!.text;
 
-  final content = doc.querySelector("#content")!.text;
+  final contentSelector = doc.querySelector("#content")!;
+  var contentList = <String>[];
+  for( var i = 2; i < contentSelector.nodes.length; i += 4 ) {
+      contentList.add(contentSelector.nodes[i].text!);
+  }
+  // final content = contentSelector.text;
 
+  // print(jsonEncode(contentList));
   // 上一页
   final prevChapter = doc.documentElement!.queryXPath('//*[@id="foottext"]/a[3]');
   final nextChapter = doc.documentElement!.queryXPath('//*[@id="foottext"]/a[4]');
 
-  print("title: $title, content: $content, nextChapter: ${nextChapter.node!.attributes['href']}");
+  final bookContent = BookContent(
+    title: title,
+    contents: contentList,
+    prevChapter: prevChapter.node!.attributes['href']!,
+    nextChapter: nextChapter.node!.attributes['href']!,
+  );
+  print(jsonEncode(bookContent));
+
+  // print("title: $title, content: $content, nextChapter: ${nextChapter.node!.attributes['href']}");
 }
 
 void main() async {
