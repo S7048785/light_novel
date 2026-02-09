@@ -136,12 +136,50 @@ class _ReadPageState extends State<ReadPage> {
   Widget _buildSlidePageView() {
     return PageView.builder(
       controller: controller.pageController,
-      onPageChanged: (page) {
-        controller.jumpToPage(page);
-      },
       itemCount: controller.pages.length,
       itemBuilder: (context, index) {
-        return _buildPageContent(controller.pages[index], index);
+        return AnimatedBuilder(
+          animation: controller.pageController,
+          builder: (context, child) {
+            double value = 0.0;
+            if (controller.pageController.position.haveDimensions) {
+              value = index - controller.pageController.page!;
+            }
+
+            // 核心变换逻辑：左边的页面不动，右边的页面覆盖滑动
+            double translationX = 0.0;
+            if (value > 0) {
+              // 右侧页面（下一页），偏移到左边覆盖当前页
+              translationX = value * MediaQuery.of(context).size.width;
+            } else if (value < 0) {
+              // 左侧页面（上一页），保持不动
+              translationX = 0;
+            }
+            // 左侧阴影效果（当下一页覆盖当前页时显示）
+            final showShadow = value < 0 && value > -1;
+            return Transform.translate(
+              offset: Offset(translationX, 0),
+
+              child: Opacity(
+                opacity: 1.0,
+                 child: Container(
+               decoration: showShadow
+                   ? BoxDecoration(
+                       boxShadow: [
+                         BoxShadow(
+                               color: Colors.black26,
+                               blurRadius: 20,
+                               offset: Offset(-5, 0),
+                         ),
+                       ],
+                     )
+                   : null,
+               child: _buildPageContent(controller.pages[index], index),
+             ),
+           ),
+            );
+          },
+        );
       },
     );
   }
@@ -357,24 +395,27 @@ class _ReadPageState extends State<ReadPage> {
       ...ReadTheme.values.map((theme) {
         final isSelected = controller.readTheme.value == theme;
         return Text(
-          theme.name,
-          style: TextStyle(
-            color: theme.text,
-            fontSize: 14,
-            fontWeight: isSelected
-                ? FontWeight.bold
-                : FontWeight.normal,
-          ),
-        ).center().decorated(
-          color: theme.background,
-          border: Border.all(
-            color: isSelected
-                ? Colors.blue
-                : theme.text.withValues(alpha: 0.3),
-            width: isSelected ? 2 : 1,
-          ),
-          borderRadius: BorderRadius.circular(6),
-        ).constrained(width: 70, height: 32).gestures(onTap: () => controller.setTheme(theme, context)).padding(right: 12);
+              theme.name,
+              style: TextStyle(
+                color: theme.text,
+                fontSize: 14,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+              ),
+            )
+            .center()
+            .decorated(
+              color: theme.background,
+              border: Border.all(
+                color: isSelected
+                    ? Colors.blue
+                    : theme.text.withValues(alpha: 0.3),
+                width: isSelected ? 2 : 1,
+              ),
+              borderRadius: BorderRadius.circular(6),
+            )
+            .constrained(width: 70, height: 32)
+            .gestures(onTap: () => controller.setTheme(theme, context))
+            .padding(right: 12);
       }),
     ].toRow(mainAxisAlignment: MainAxisAlignment.start);
   }
