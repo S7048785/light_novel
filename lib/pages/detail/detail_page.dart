@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:light_novel/pages/detail/detail_controller.dart';
 import 'package:light_novel/pages/read/read_page.dart';
+import 'package:light_novel/services/hive_service.dart';
 import 'package:light_novel/services/parse_catalogue.dart';
 import 'package:light_novel/services/parse_detail.dart';
 import 'package:light_novel/theme/theme.dart';
@@ -133,7 +134,16 @@ class _DetailPageState extends State<DetailPage> {
                             )
                             .ripple()
                             .gestures(onTap: showCatalogue),
-                        Divider(),
+                        const Gap(18),
+                        [
+                          ElevatedButton.icon(
+                            onPressed: () {
+                              controller.toggleFavorite();
+                            },
+                            label: Text(controller.isFavorite.value ? "移出书架" : "加入书架"),
+                            icon: Icon(Icons.add_to_photos),
+                          ),
+                        ].toRow(mainAxisAlignment: MainAxisAlignment.end),
                       ]
                       .toColumn(crossAxisAlignment: CrossAxisAlignment.start)
                       .scrollable()
@@ -303,8 +313,9 @@ class _DetailPageState extends State<DetailPage> {
                           style: TextStyle(fontSize: 16),
                         ),
                         onTap: () {
-                          // TODO: 跳转到章节阅读
                           Navigator.pop(context);
+                          // 添加浏览历史
+                          controller.addToHistory(catalogue.name);
                           Get.to(
                             () => ReadPage(),
                             arguments: {

@@ -128,7 +128,7 @@ class HomePage extends GetView<HomeController> {
                   // 关键！wenku8 可能检查 referer
                 },
                 placeholder: (context, url) =>
-                    CircularProgressIndicator(),
+                    Image.asset("assets/images/book_pic.png"),
                 errorWidget: (context, url, error) => Icon(Icons.error),
               ).constrained(width: 120, height: 140),
               Text(item.name, maxLines: 2,

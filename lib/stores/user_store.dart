@@ -60,4 +60,10 @@ class UserStore {
     await prefs.setString('user', jsonEncode(UserInfo(id: id, username: username).toJson()));
   }
 
+  // 获取
+  static UserInfo? getUserInfo() {
+    return userInfo;
+  }
+
+
 }

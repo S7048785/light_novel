@@ -1,6 +1,9 @@
 import 'package:get/get.dart';
 
 import '../../models/book.dart';
+import '../../models/favorite_item.dart';
+import '../../models/history_item.dart';
+import '../../services/hive_service.dart';
 import '../../services/parse_catalogue.dart';
 import '../../services/parse_detail.dart';
 
@@ -17,11 +20,45 @@ class DetailController extends GetxController {
     isIntroExpanded.value = !isIntroExpanded.value;
   }
 
+  // 是否已收藏
+  final isFavorite = false.obs;
+
   final bookId = Get.arguments['bookId'];
+  final hiveService = Get.find<HiveService>();
 
   Future getData() async {
     book.value = await ParseDetail.request(bookId);
     isLoading.value = false;
+
+    // 检查是否已收藏
+    isFavorite.value = hiveService.isFavorite(bookId);
+
+
+  }
+
+  Future<void> addToHistory(String chapterName) async {
+    final historyItem = HistoryItem(
+      bookId: bookId,
+      bookName: book.value.name,
+      picUrl: book.value.picUrl,
+      lastChapterName: chapterName,
+      timestamp: DateTime.now().millisecondsSinceEpoch,
+    );
+    await hiveService.addHistory(historyItem);
+  }
+
+  // 切换收藏
+  Future<void> toggleFavorite() async {
+    final favoriteItem = FavoriteItem(
+      bookId: bookId,
+      bookName: book.value.name,
+      author: book.value.author,
+      picUrl: book.value.picUrl,
+      timestamp: DateTime.now().millisecondsSinceEpoch,
+    );
+    final result = await hiveService.toggleFavorite(favoriteItem);
+    isFavorite.value = result;
+    print("asdasd");
   }
 
   Future<void> getCatalogue() async {

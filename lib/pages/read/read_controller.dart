@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import '../../models/book.dart';
+import '../../models/history_item.dart';
+import '../../services/hive_service.dart';
 import '../../services/parse_catalogue.dart';
 import '../../services/parse_reader.dart';
 import '../../stores/read_settings_store.dart';
@@ -33,6 +35,7 @@ class ReadController extends GetxController {
   // 书籍信息
   late String bookId;
   late String chapterId;
+  late String bookName;
 
   // 翻页控制器（用于滑动模式）
   final pageController = PageController();
@@ -77,6 +80,7 @@ class ReadController extends GetxController {
   final catalogueIndex = 0.obs;
   // 目录加载状态
   final isCatalogueLoading = false.obs;
+  final hiveService = Get.find<HiveService>();
 
   @override
   void onInit() {
@@ -133,6 +137,8 @@ class ReadController extends GetxController {
       isLoading.value = false;
     }
   }
+
+
 
   /// 设置屏幕尺寸并计算分页
   void setScreenSize(Size size) {
