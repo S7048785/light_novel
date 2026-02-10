@@ -33,7 +33,10 @@ class HistoryListPage extends StatelessWidget {
                         Get.find<HiveService>().clearHistory();
                         Navigator.pop(context, true);
                       },
-                      child: const Text('清空', style: TextStyle(color: Colors.red)),
+                      child: const Text(
+                        '清空',
+                        style: TextStyle(color: Colors.red),
+                      ),
                     ),
                   ],
                 ),
@@ -108,59 +111,65 @@ class HistoryListPage extends StatelessWidget {
         );
       },
       child: GestureDetector(
-        onTap: () => Get.to(() => const DetailPage(), arguments: {'bookId': item.bookId}),
-        child: Container(
-          height: 160,
-          padding: const EdgeInsets.all(8),
-          decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CachedNetworkImage(
-                imageUrl: item.picUrl,
-                httpHeaders: {
-                  'User-Agent':
-                  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-                  'Referer': 'https://www.wenku8.net/',
-                  // 关键！wenku8 可能检查 referer
-                },
-                placeholder: (context, url) =>
-                    Image.asset("assets/images/book_pic.png"),
-                errorWidget: (context, url, error) => Icon(Icons.error),
-              ).clipRRect(all: 6),
-              const Gap(12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.bookName,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 6),
-                    if (item.lastChapterName.isNotEmpty)
-                      Text(
-                        item.lastChapterName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 14, color: Colors.grey[600]),
-                      ),
-                    const Spacer(),
-                    Text(
-                      _formatTime(item.timestamp),
-                      style: TextStyle(fontSize: 14, color: Colors.grey[500]),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+        onTap: () => Get.to(
+          () => const DetailPage(),
+          arguments: {'bookId': item.bookId},
         ),
+        child:
+            [
+                  CachedNetworkImage(
+                    imageUrl: item.picUrl,
+                    httpHeaders: {
+                      'User-Agent':
+                          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                      'Referer': 'https://www.wenku8.net/',
+                      // 关键！wenku8 可能检查 referer
+                    },
+                    placeholder: (context, url) =>
+                        Image.asset("assets/images/book_pic.png"),
+                    errorWidget: (context, url, error) => Icon(Icons.error),
+                  ).clipRRect(all: 6),
+                  const Gap(12),
+                  [
+                        Text(
+                          item.bookName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Gap(6),
+                        if (item.lastChapterName.isNotEmpty)
+                          Text(
+                            item.lastChapterName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey[600],
+                            ),
+                          ),
+                        const Spacer(),
+                        Text(
+                          _formatTime(item.timestamp),
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: Colors.grey[500],
+                          ),
+                        ),
+                      ]
+                      .toColumn(crossAxisAlignment: CrossAxisAlignment.start)
+                      .expanded(),
+                ]
+                .toRow(crossAxisAlignment: CrossAxisAlignment.start)
+                .decorated(
+                  color: Theme.of(context).cardColor,
+                  borderRadius: BorderRadius.circular(12),
+                )
+                .constrained(height: 140)
+                .padding(all: 8),
       ),
     );
   }

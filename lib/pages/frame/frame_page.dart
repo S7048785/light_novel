@@ -25,7 +25,6 @@ class FramePage extends GetView<FrameController> {
         () => NavigationBar(
           selectedIndex: controller.selectedIndex.value,
           onDestinationSelected: (index) => controller.changeIndex(index),
-
           destinations: [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),

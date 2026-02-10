@@ -73,7 +73,7 @@ class _MyPageState extends State<MyPage> with SingleTickerProviderStateMixin {
                 .toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
                 .padding(all: 4)
                 .decorated()
-                .gestures(onTap: () => Get.to(() => const FavoriteListPage())),
+                .gestures(onTap: () => Get.to(() => FavoriteListPage())),
             const Gap(8),
             _buildFavoritePreview().padding(horizontal: 8),
           ].toColumn().padding(all: 8)
@@ -115,23 +115,20 @@ class _MyPageState extends State<MyPage> with SingleTickerProviderStateMixin {
       if (historyList.isEmpty) {
         return _buildEmptyPlaceholder('暂无浏览记录');
       }
-      return SizedBox(
-        height: 180,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: historyList.length,
-          itemBuilder: (context, index) {
-            final item = historyList[index];
-            return _buildBookCard(
-              bookId: item.bookId,
-              name: item.bookName,
-              picUrl: item.picUrl,
-              author: item.lastChapterName,
-              margin: index == 0 ? EdgeInsets.zero : EdgeInsets.only(left: 12),
-            );
-          },
-        ),
-      );
+      return ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: historyList.length,
+        itemBuilder: (context, index) {
+          final item = historyList[index];
+          return _buildBookCard(
+            bookId: item.bookId,
+            name: item.bookName,
+            picUrl: item.picUrl,
+            author: item.lastChapterName,
+            margin: index == 0 ? EdgeInsets.zero : EdgeInsets.only(left: 12),
+          );
+        },
+      ).constrained(height: 185);
     });
   }
 
@@ -142,23 +139,20 @@ class _MyPageState extends State<MyPage> with SingleTickerProviderStateMixin {
       if (favoriteList.isEmpty) {
         return _buildEmptyPlaceholder('暂无收藏');
       }
-      return SizedBox(
-        height: 180,
-        child: ListView.builder(
-          scrollDirection: Axis.horizontal,
-          itemCount: favoriteList.length,
-          itemBuilder: (context, index) {
-            final item = favoriteList[index];
-            return _buildBookCard(
-              bookId: item.bookId,
-              name: item.bookName,
-              picUrl: item.picUrl,
-              author: item.author,
-              margin: index == 0 ? EdgeInsets.zero : EdgeInsets.only(left: 12),
-            );
-          },
-        ),
-      );
+      return ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: favoriteList.length,
+        itemBuilder: (context, index) {
+          final item = favoriteList[index];
+          return _buildBookCard(
+            bookId: item.bookId,
+            name: item.bookName,
+            picUrl: item.picUrl,
+            author: item.author,
+            margin: index == 0 ? EdgeInsets.zero : EdgeInsets.only(left: 12),
+          );
+        },
+      ).constrained(height: 185);
     });
   }
 

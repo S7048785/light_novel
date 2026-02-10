@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:light_novel/constant/book_selector.dart';
 import 'package:light_novel/models/book.dart';
 import 'package:light_novel/pages/home/home_controller.dart';
 import 'package:light_novel/theme/theme.dart';

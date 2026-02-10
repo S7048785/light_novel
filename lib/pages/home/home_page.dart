@@ -81,30 +81,16 @@ class HomePage extends GetView<HomeController> {
         ].toColumn(crossAxisAlignment: CrossAxisAlignment.start),
         Spacer(),
         [
-          [
-            Icon(Icons.search),
-            Text(
-              "搜索",
-            ),
-          ]
-              .toColumn(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-          )
-              .gestures(onTap: () {}),
-          const Gap(24),
-          [
-            Icon(Icons.menu),
-            Text(
-              "分类",
-            ),
-          ]
-              .toColumn(
-            mainAxisAlignment: MainAxisAlignment.end,
-            mainAxisSize: MainAxisSize.min,
-          )
-              .gestures(onTap: () {}),
-        ].toRow()
+          Icon(Icons.search),
+          Text(
+            "搜索",
+          ),
+        ]
+            .toColumn(
+          mainAxisAlignment: MainAxisAlignment.end,
+          mainAxisSize: MainAxisSize.min,
+        )
+            .gestures(onTap: () {}),
       ].toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
           .backgroundColor(colorScheme.surface),
     );
@@ -165,8 +151,8 @@ class HomePage extends GetView<HomeController> {
                   'Referer': 'https://www.wenku8.net/',
                   // 关键！wenku8 可能检查 referer
                 },
-                placeholder: (context, url) =>
-                    CircularProgressIndicator(),
+              placeholder: (context, url) =>
+              Image.asset("assets/images/book_pic.png"),
                 errorWidget: (context, url, error) => Icon(Icons.error),
               ).constrained(width: 70, height: 100).clipRRect(all: 10),
               const Gap(8),
