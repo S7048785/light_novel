@@ -31,7 +31,9 @@ class _ReadPageState extends State<ReadPage> {
         if (controller.isLoading.value) {
           return Container(
             color: controller.readTheme.value.background,
-            child: const Center(child: CircularProgressIndicator()),
+            child:  Center(child: CircularProgressIndicator(
+              color: Theme.of(context).colorScheme.primary,
+            )),
           );
         }
 

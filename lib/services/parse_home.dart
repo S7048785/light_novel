@@ -13,6 +13,10 @@ class ParseHtmlService {
     dom.Document doc = parse(htmlString);
     final caption = doc.querySelector("caption")?.text;
     if (caption != null) {
+      // 需登录
+      throw Exception('Need login');
+
+    } else {
       final data = await Future.wait([parseHtmlSides(doc), parseHtmlCenter(doc), parseHtmlUpdates(doc)]);
 
       return {
@@ -20,10 +24,6 @@ class ParseHtmlService {
         'center': data[1],
         'updates': data[2],
       };
-      print(caption);
-    } else {
-      // 需登录
-      throw Exception('Need login');
     }
 
   }
@@ -82,7 +82,7 @@ class ParseHtmlService {
     var bookList = {
       'NewSeries': <BookItemSimple>[],
       'NewBook': <BookItemSimple>[],
-      'weekRecommend': <BookItemSimple>[],
+      'WeekRecommend': <BookItemSimple>[],
     };
 
     final blocks = doc.querySelectorAll('#centers > div > div.blockcontent');
@@ -115,7 +115,7 @@ class ParseHtmlService {
       } else if (index == 2) {
         bookList['NewBook'] = list;
       } else if (index == 3) {
-        bookList['weekRecommend'] = list;
+        bookList['WeekRecommend'] = list;
       }
 
     }

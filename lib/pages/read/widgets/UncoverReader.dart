@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:light_novel/utils/ToastUtil.dart';
 
 import '../read_controller.dart';
 
@@ -35,7 +36,13 @@ class _UncoverReaderState extends State<UncoverReader>
     if (controller.pages.isEmpty) {
       return Container(
         color: controller.readTheme.value.background,
-        child: const Center(child: CircularProgressIndicator()),
+        child: Center(
+          widthFactor: 0.5,
+          heightFactor: 0.5,
+          child: CircularProgressIndicator(
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
       );
     }
 
@@ -66,11 +73,24 @@ class _UncoverReaderState extends State<UncoverReader>
                 dragOffset = 0;
               });
             });
+          } else if (controller.currentPage.value ==
+              controller.pages.length - 1) {
+            // 加载下一章
+            if (!controller.loadNextChapter()) {
+              // 若无下一章则回弹
+              _animateTo(0);
+              ToastUtil.showText('已到末尾');
+            }
+          } else if (controller.currentPage.value == 0) {
+            // 加载上一章
+            if (!controller.loadPrevChapter()) {
+              // 若无上一章则回弹
+              _animateTo(0);
+              ToastUtil.showText('已经是第一章了');
+            }
           } else {
             _animateTo(0);
           }
-        } else {
-          _animateTo(0);
         }
       },
       child: Stack(
@@ -101,10 +121,12 @@ class _UncoverReaderState extends State<UncoverReader>
                   ),
                 ],
               ),
-              child: Obx(() => _buildPageContent(
-                controller.pages[controller.currentPage.value],
-                controller.currentPage.value,
-              )),
+              child: Obx(
+                () => _buildPageContent(
+                  controller.pages[controller.currentPage.value],
+                  controller.currentPage.value,
+                ),
+              ),
             ),
           ),
         ],
@@ -155,7 +177,7 @@ class _UncoverReaderState extends State<UncoverReader>
     }
   }
 
-  // 动画处理
+  /// 滑动到当前阅读页指定位置
   Future<void> _animateTo(double target) async {
     final start = dragOffset;
     _controller.reset();

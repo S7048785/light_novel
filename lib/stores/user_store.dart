@@ -1,12 +1,36 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
+class UserInfo {
+  String id;
+  String username;
+
+  UserInfo({
+    required this.id,
+    required this.username,
+  });
+
+  factory UserInfo.fromJson(Map<String, dynamic> json) => UserInfo(
+    id: json['id'],
+    username: json['username'],
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'username': username,
+  };
+}
+
 class UserStore {
-  static String? id;
+  static UserInfo? userInfo;
   static String? PHPSESSID;
 
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
-    id = prefs.getString('user_id');
+    final userJson = prefs.getString('user');
+    userInfo = userJson != null ? UserInfo.fromJson(jsonDecode(userJson)) : null;
+
     PHPSESSID = prefs.getString('PHPSESSID');
   }
 
@@ -30,21 +54,10 @@ class UserStore {
     PHPSESSID = null;
   }
 
-  static String getUserId() {
-    // return id ?? "";
-    return PHPSESSID ?? "";
-  }
-
-  static Future<void> setUserId(String userid) async {
+  static Future<void> setUserInfo(String id, String username) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('user_id', userid);
-    id = userid;
-  }
-
-  static Future<void> removeUserId() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove('user_id');
-    id = null;
+    userInfo = UserInfo(id: id, username: username);
+    await prefs.setString('user', jsonEncode(UserInfo(id: id, username: username).toJson()));
   }
 
 }

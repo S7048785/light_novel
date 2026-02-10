@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:get/get.dart';
 import 'package:light_novel/constant/book_selector.dart';
 import 'package:light_novel/models/book.dart';
+import 'package:light_novel/pages/home/home_controller.dart';
 import 'package:light_novel/theme/theme.dart';
 import 'package:styled_widget/styled_widget.dart';
 
@@ -23,6 +24,8 @@ class _TabBarWidgetState extends State<TabBarWidget>
     vsync: this,
   );
   int tabIndex = 0;
+
+  final controller = Get.find<HomeController>();
 
   @override
   void dispose() {
@@ -147,17 +150,18 @@ class _TabBarWidgetState extends State<TabBarWidget>
             ],
           ),
           Gap(10),
-          TabBarView(
+          Obx(() => TabBarView(
             controller: tabController,
             children: [
               // 今日热榜
-              _buildTabBar(bookTabs['today']!),
+              _buildTabBar(
+              controller.bookSides['today']!),
               // 本月热门
-              _buildTabBar(bookTabs['month']!),
+              _buildTabBar(controller.bookSides['month']!),
               // 最受关注
-              _buildTabBar(bookTabs['recent']!),
+              _buildTabBar(controller.bookSides['recent']!),
             ],
-          ).padding(horizontal: 15).expanded(flex: 1),
+          )).padding(horizontal: 15).expanded(flex: 1),
         ]
         .toColumn(crossAxisAlignment: CrossAxisAlignment.start)
         .constrained(height: 400)

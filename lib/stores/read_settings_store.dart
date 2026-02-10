@@ -4,7 +4,6 @@ import '../pages/read/read_controller.dart';
 /// 阅读设置持久化存储
 class ReadSettingsStore {
   static const String _keyFontSize = 'read_font_size';
-  static const String _keyLineHeight = 'read_line_height';
   static const String _keyPageMode = 'read_page_mode';
 
   static SharedPreferences? _prefs;

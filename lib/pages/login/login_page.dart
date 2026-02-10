@@ -53,6 +53,7 @@ class LoginPage extends GetView<LoginController> {
         Text("邮箱/用户名"),
         const Gap(8),
         TextField(
+          controller: controller.emailController,
           decoration: InputDecoration(
             prefixIcon: Icon(Icons.person, color: Colors.grey.shade600),
             hintText: "请输入邮箱或用户名",

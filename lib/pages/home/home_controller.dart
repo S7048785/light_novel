@@ -2,7 +2,6 @@ import 'package:get/get.dart';
 
 import '../../models/book.dart';
 import '../../services/parse_home.dart';
-import '../login/login_page.dart';
 
 class HomeController extends GetxController {
   var bookSides = {
@@ -14,10 +13,12 @@ class HomeController extends GetxController {
   var bookCenterList = {
     'NewSeries': <BookItemSimple>[],
     'NewBook': <BookItemSimple>[],
-    'weekRecommend': <BookItemSimple>[],
+    'WeekRecommend': <BookItemSimple>[],
   }.obs;
 
   var bookLastUpdates = <BookItemSimple>[].obs;
+
+  final isLogin = false.obs;
 
 
   Future<void> getData() async {
@@ -25,6 +26,5 @@ class HomeController extends GetxController {
       bookSides.value = res['sides'];
       bookCenterList.value = res['center'];
       bookLastUpdates.value = res['updates'];
-
   }
 }

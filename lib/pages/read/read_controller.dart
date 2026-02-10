@@ -163,7 +163,7 @@ class ReadController extends GetxController {
 
     final contentWidth = screenSize.width - horizontalPadding;
     // 可用内容高度 = 屏幕高度 - 基础边距 - 页码区域
-    final availableHeight = screenSize.height - baseVerticalPadding - pageNumberHeight - 150; // 150不能动, 因为_buildPageContent里的padding的top和bottom已提前设置
+    final availableHeight = screenSize.height - baseVerticalPadding - pageNumberHeight - 180; // 150不能动, 因为_buildPageContent里的padding的top和bottom已提前设置
 
     // 创建 TextPainter
     final painter = TextPainter(
@@ -419,15 +419,25 @@ class ReadController extends GetxController {
     showControl.value = false;
   }
 
-  void loadNextChapter() {
-    if (!bookContent.value.nextChapter.endsWith('index.htm')) {
+  /// 加载下一页
+  /// [return] 是否成功加载下一页
+  bool loadNextChapter() {
+    // 是否有下一页
+    if (!bookContent.value.nextChapter.contains('lastchapter')) {
       goToChapter(bookContent.value.nextChapter);
+      return true;
     }
+    return false;
   }
 
-  void loadPrevChapter() {
+  /// 加载上一页
+  /// [return] 是否成功加载上一页
+  bool loadPrevChapter() {
+    // 是否有上一页
     if (!bookContent.value.prevChapter.endsWith('index.htm')) {
       goToChapter(bookContent.value.prevChapter);
+      return true;
     }
+    return false;
   }
 }

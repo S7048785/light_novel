@@ -2,17 +2,16 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:get/get.dart';
-import 'package:light_novel/constant/book_selector.dart';
 import 'package:light_novel/models/book.dart';
+import 'package:light_novel/pages/home/home_controller.dart';
 import 'package:light_novel/pages/home/widgets/header_delegate.dart';
 import 'package:light_novel/pages/home/widgets/tab_bar.dart';
 import 'package:light_novel/theme/theme.dart';
 import 'package:styled_widget/styled_widget.dart';
 
-import '../../services/parse_home.dart';
 import '../detail/detail_page.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends GetView<HomeController> {
   const HomePage({super.key});
 
 
@@ -22,7 +21,6 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final HomeController controller = Get.put(HomeController());
     final colorScheme = Theme.of(context).colorScheme;
     return CustomScrollView(
       slivers: [
@@ -42,19 +40,19 @@ class HomePage extends StatelessWidget {
         ),
         // 列表
         SliverToBoxAdapter(
-          child: _buildCenterList(context, "2026年新番来袭，原作抢先看", bookCenter.newSeries),
+          child: Obx(() => _buildCenterList(context, "2026年新番来袭，原作抢先看", controller.bookCenterList["NewSeries"]!)),
         ),
         const SliverToBoxAdapter(
           child: Gap(16),
         ),
         SliverToBoxAdapter(
-          child: _buildCenterList(context, "新书风云榜", bookCenter.newBook),
+          child: Obx(() => _buildCenterList(context, "新书风云榜", controller.bookCenterList["NewBook"]!)),
         ),
         const SliverToBoxAdapter(
           child: Gap(16),
         ),
         SliverToBoxAdapter(
-          child: _buildCenterList(context, "本周会员推荐榜", bookCenter.weekRecommend),
+          child: Obx(() => _buildCenterList(context, "本周会员推荐榜", controller.bookCenterList["WeekRecommend"]!)),
         ),
         const SliverToBoxAdapter(
           child: Gap(16),
@@ -154,10 +152,10 @@ class HomePage extends StatelessWidget {
       ].toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween),
       const Gap(8),
 
-      Column(
+      Obx(() => Column(
         spacing: 16,
         children: [
-          for (var item in bookUpdated)
+          for (var item in controller.bookLastUpdates)
             [
               CachedNetworkImage(
                 imageUrl: item.picUrl,
@@ -185,7 +183,7 @@ class HomePage extends StatelessWidget {
                   .expanded()
             ].toRow(crossAxisAlignment: CrossAxisAlignment.start).decorated().gestures(onTap: () => toBookDetailPage(item.id))
         ],
-      ).scrollable(scrollDirection: Axis.vertical)
+      )).scrollable(scrollDirection: Axis.vertical)
     ].toColumn().padding(horizontal: 16,vertical: 12)
         .backgroundColor(Theme.of(context).colorScheme.backgroundContainerColor)
         .clipRRect(all: 10);

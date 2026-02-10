@@ -31,8 +31,9 @@ class _DioRequest {
           // if (UserStore.getUserId().isNotEmpty) {
           //   request.headers["user_id"] = userId;
           // }
+          print(request.headers["Cookie"]);
           print(
-            "baseUrl: ${request.baseUrl}, url: ${request.path}, query: ${request.queryParameters}, body: ${request.data}",
+            "baseUrl: ${request.baseUrl}, url: ${request.path}, query: ${request.queryParameters}, body: ${request.data}, method: ${request.method}",
           );
           // 目前无逻辑 放行所有请求
           return handler.next(request);
@@ -44,6 +45,15 @@ class _DioRequest {
             response.headers["set-cookie"]?.forEach((cookie) {
               if (cookie.contains("PHPSESSID")) {
                 UserStore.setPHPSESSID(cookie);
+              } else if (cookie.contains("jieqiUserInfo")) {
+
+                RegExp regExp = RegExp("jieqiUserId=(.*?),jieqiUserName=(.*?)");
+                RegExpMatch? match = regExp.firstMatch(cookie);
+                if (match != null) {
+                  String userId = match.group(1)!;
+                  String userName = match.group(2)!;
+                  UserStore.setUserInfo(userId, userName);
+                }
               }
             });
             return handler.next(response);
@@ -71,8 +81,8 @@ class _DioRequest {
   }
 
   /// post请求
-  Future<dynamic> post(String url, {Map<String, dynamic>? params}) async {
-    return await (_dio.post(url, data: params, options: Options(
+  Future<dynamic> post(String url, {dynamic params, Map<String, dynamic>? query}) async {
+    return await (_dio.post(url, data: params, queryParameters: query, options: Options(
       responseType: ResponseType.bytes,
     )));
   }

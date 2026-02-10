@@ -314,45 +314,6 @@ class _DetailPageState extends State<DetailPage> {
                           );
                         },
                       );
-                      // return [
-                      //
-                      //   // 卷名
-                      //   // Text(
-                      //   //       catalogue.name,
-                      //   //       style: TextStyle(
-                      //   //         fontSize: 16,
-                      //   //         fontWeight: FontWeight.bold,
-                      //   //       ),
-                      //   //       textAlign: TextAlign.center,
-                      //   //     )
-                      //   //     .constrained(width: double.infinity)
-                      //   //     .padding(top: 12, bottom: 8)
-                      //   //     .backgroundColor(
-                      //   //       Theme.of(context).colorScheme.primary.withAlpha(0x3F),
-                      //   //     ),
-                      //   // 该卷下的所有章节
-                      //   // ...catalogue.map(
-                      //   //   (chapter) => ListTile(
-                      //   //     // 紧凑模式
-                      //   //     dense: true,
-                      //   //     title: Text(
-                      //   //       chapter.name,
-                      //   //       maxLines: 1,
-                      //   //       overflow: TextOverflow.ellipsis,
-                      //   //       style: TextStyle(fontSize: 16),
-                      //   //     ),
-                      //   //     onTap: () {
-                      //   //       // TODO: 跳转到章节阅读
-                      //   //       Navigator.pop(context);
-                      //   //       Get.to(() => ReadPage(), arguments: {
-                      //   //         'bookId': controller.bookId,
-                      //   //         'chapterId': chapter.chapterId,
-                      //   //       });
-                      //   //     },
-                      //   //   ),
-                      //   // ),
-                      //   Divider(height: 1),
-                      // ].toColumn(crossAxisAlignment: CrossAxisAlignment.center);
                     },
                   )
                   // 滚动条

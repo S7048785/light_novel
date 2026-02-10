@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:light_novel/pages/frame/frame_controller.dart';
 import 'package:light_novel/pages/my/my_page.dart';
-import 'package:light_novel/theme/theme.dart';
 
 import '../home/home_page.dart';
 import '../shelf/shelf_page.dart';

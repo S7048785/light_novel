@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:light_novel/pages/frame/frame_page.dart';
+import 'package:light_novel/services/login_service.dart';
 import 'package:light_novel/stores/user_store.dart';
+import 'package:light_novel/utils/ToastUtil.dart';
 
+import '../home/home_controller.dart';
 import '../home/home_page.dart';
 
 class LoginController extends GetxController {
@@ -11,6 +14,7 @@ class LoginController extends GetxController {
 
   final isLoading = false.obs;
   final isPasswordVisible = false.obs;
+  var isLogin = false;
 
   String? emailError;
   String? passwordError;
@@ -24,69 +28,35 @@ class LoginController extends GetxController {
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  /// 验证邮箱
-  bool validateEmail(String email) {
-    if (email.isEmpty) {
-      emailError = '请输入邮箱';
-      return false;
-    }
-    if (!GetUtils.isEmail(email)) {
-      emailError = '请输入有效的邮箱地址';
-      return false;
-    }
-    emailError = null;
-    return true;
-  }
-
-  /// 验证密码
-  bool validatePassword(String password) {
-    if (password.isEmpty) {
-      passwordError = '请输入密码';
-      return false;
-    }
-    if (password.length < 6) {
-      passwordError = '密码长度至少6位';
-      return false;
-    }
-    passwordError = null;
-    return true;
-  }
-
   /// 登录
   Future<void> login() async {
-    Get.offAll(() => const FramePage());
     final email = emailController.text.trim();
     final password = passwordController.text;
 
-    if (!validateEmail(email) || !validatePassword(password)) {
-      update();
+    if (email.isEmpty || password.isEmpty) {
+      ToastUtil.showText('请填写正确的用户名和密码');
       return;
     }
 
     isLoading.value = true;
 
     try {
-      // 模拟登录请求
-      await Future.delayed(const Duration(seconds: 1));
 
-      // 这里替换为实际的登录API调用
-      // final response = await Request.post('/api/login', data: {
-      //   'email': email,
-      //   'password': password,
-      // });
-
-      // 模拟登录成功
-      await UserStore.setUserId('user_123');
-
+      bool isTrue = await LoginService.login(email, password, LoginDuration.one);
+      if (isTrue) {
+        isLogin = true;
+        final homeController = Get.find<HomeController>();
+        await homeController.getData();
+        Get.offAll(() => FramePage());
+      }
+      else {
+        print('登录失败');
+      }
       isLoading.value = false;
-      Get.back(result: true);
     } catch (e) {
+      print(e.toString());
       isLoading.value = false;
-      Get.snackbar(
-        '登录失败',
-        e.toString(),
-        snackPosition: SnackPosition.BOTTOM,
-      );
+
     }
   }
 
