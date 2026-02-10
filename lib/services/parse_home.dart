@@ -1,13 +1,35 @@
-import 'dart:io';
-
+import 'package:gbk_codec/gbk_codec.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart';
 import 'package:light_novel/models/book.dart';
+import 'package:light_novel/utils/request.dart';
 
 class ParseHtmlService {
+  
+  static Future<dynamic> request() async {
+    final res = await dioRequest.get("/index.php");
+
+    String htmlString = gbk_bytes.decode(res.data);
+    dom.Document doc = parse(htmlString);
+    final caption = doc.querySelector("caption")?.text;
+    if (caption != null) {
+      final data = await Future.wait([parseHtmlSides(doc), parseHtmlCenter(doc), parseHtmlUpdates(doc)]);
+
+      return {
+        'sides': data[0],
+        'center': data[1],
+        'updates': data[2],
+      };
+      print(caption);
+    } else {
+      // 需登录
+      throw Exception('Need login');
+    }
+
+  }
 
   /// 侧边小说数据: 今日热榜、本月热点、最受关注
-  static Map<String, List<BookItemSimple>> parseHtmlSides(String html) {
+  static Future<Map<String, List<BookItemSimple>>> parseHtmlSides(dom.Document doc) async {
     // 提取bookId
     final pattern = RegExp(r'\d+');
 
@@ -17,8 +39,6 @@ class ParseHtmlService {
       'recent': <BookItemSimple>[],
     };
     // 直接同步解析，安全高效
-    dom.Document doc = parse(html);
-
     final blocks = doc.querySelectorAll('#right > .block');
 
     for (var block in blocks) {
@@ -56,7 +76,7 @@ class ParseHtmlService {
   }
 
   /// 中部小说数据: 新番原作、新书风云榜、本周会员推荐榜
-  static Map<String, List<BookItemSimple>> parseHtmlCenter(String html) {
+  static Future<Map<String, List<BookItemSimple>>> parseHtmlCenter(dom.Document doc) async {
     final pattern = RegExp(r'\d+');
 
     var bookList = {
@@ -65,7 +85,6 @@ class ParseHtmlService {
       'weekRecommend': <BookItemSimple>[],
     };
 
-    dom.Document doc = parse(html);
     final blocks = doc.querySelectorAll('#centers > div > div.blockcontent');
 
     for (var index = 1; index < 4; index++) {
@@ -104,8 +123,7 @@ class ParseHtmlService {
   }
 
   /// 最近更新
-  static List<BookItemSimple> parseHtmlUpdates(String html) {
-    dom.Document doc = parse(html);
+  static Future<List<BookItemSimple>> parseHtmlUpdates(dom.Document doc) async {
     final li = doc.querySelectorAll(
         "#centers > div.block > div.blockcontent > ul.ulmul > li.fl.lm");
 

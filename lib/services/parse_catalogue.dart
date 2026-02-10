@@ -19,7 +19,6 @@ class ParseCatalogue {
     dom.Document doc = parse(htmlString);
 
     final catalogues = <Catalogue2>[];
-    var index = 0;
 
     final trs = doc.querySelectorAll("body > table > tbody > tr > td");
     for (var tr in trs) {
@@ -35,15 +34,6 @@ class ParseCatalogue {
           chapterId: null,
         ));
       }
-      // if (a != null) {
-      //   catalogues[index - 1].list.add(Catalogue(
-      //     name: a.text,
-      //     chapterId: a.attributes['href']!,
-      //   ));
-      // } else if(tr.className.contains("vcss")){
-      //   catalogues.add(Catalogues(name: tr.text, list: []));
-      //   index++;
-      // }
     }
 
     return catalogues;

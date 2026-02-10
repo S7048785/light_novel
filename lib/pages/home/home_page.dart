@@ -9,10 +9,12 @@ import 'package:light_novel/pages/home/widgets/tab_bar.dart';
 import 'package:light_novel/theme/theme.dart';
 import 'package:styled_widget/styled_widget.dart';
 
+import '../../services/parse_home.dart';
 import '../detail/detail_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
+
 
   void toBookDetailPage(String bookId) {
     Get.to(() => DetailPage(), arguments: {"bookId": bookId});
@@ -25,8 +27,8 @@ class HomePage extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverPersistentHeader(
-          delegate: _buildHeader(colorScheme),
-          pinned: true
+            delegate: _buildHeader(colorScheme),
+            pinned: true
         ),
         const SliverToBoxAdapter(
           child: Gap(16),
@@ -68,45 +70,45 @@ class HomePage extends StatelessWidget {
   MyHeaderDelegate _buildHeader(ColorScheme colorScheme) {
     return MyHeaderDelegate(
       child:
+      [
+        [
+          Text(
+            "欢迎回来",
+            style: TextStyle(fontSize: 14, color: colorScheme.primary),
+          ),
+          Text(
+            "轻小说",
+            style: TextStyle( fontSize: 28),
+          ),
+        ].toColumn(crossAxisAlignment: CrossAxisAlignment.start),
+        Spacer(),
         [
           [
+            Icon(Icons.search),
             Text(
-              "欢迎回来",
-              style: TextStyle(fontSize: 14, color: colorScheme.primary),
+              "搜索",
             ),
-            Text(
-              "轻小说",
-              style: TextStyle( fontSize: 28),
-            ),
-          ].toColumn(crossAxisAlignment: CrossAxisAlignment.start),
-          Spacer(),
+          ]
+              .toColumn(
+            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+          )
+              .gestures(onTap: () {}),
+          const Gap(24),
           [
-            [
-              Icon(Icons.search),
-              Text(
-                "搜索",
-              ),
-            ]
-                .toColumn(
-              mainAxisAlignment: MainAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-            )
-                .gestures(onTap: () {}),
-            const Gap(24),
-            [
-              Icon(Icons.menu),
-              Text(
-                "分类",
-              ),
-            ]
-                .toColumn(
-              mainAxisAlignment: MainAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-            )
-                .gestures(onTap: () {}),
-          ].toRow()
-        ].toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
-            .backgroundColor(colorScheme.surface),
+            Icon(Icons.menu),
+            Text(
+              "分类",
+            ),
+          ]
+              .toColumn(
+            mainAxisAlignment: MainAxisAlignment.end,
+            mainAxisSize: MainAxisSize.min,
+          )
+              .gestures(onTap: () {}),
+        ].toRow()
+      ].toRow(mainAxisAlignment: MainAxisAlignment.spaceBetween)
+          .backgroundColor(colorScheme.surface),
     );
   }
 
@@ -132,8 +134,8 @@ class HomePage extends StatelessWidget {
                 errorWidget: (context, url, error) => Icon(Icons.error),
               ).constrained(width: 120, height: 140),
               Text(item.name, maxLines: 2,
-                softWrap: true, // 允许软换行（默认就是 true）
-                overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall).paddingSymmetric(horizontal: 8),
+                  softWrap: true, // 允许软换行（默认就是 true）
+                  overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleSmall).paddingSymmetric(horizontal: 8),
             ].toColumn(separator: Gap(8)).constrained(width: 110).gestures(onTap: () => toBookDetailPage(item.id))
         ],
       ).flexible()
@@ -172,11 +174,11 @@ class HomePage extends StatelessWidget {
               const Gap(8),
               [
                 Text(
-                  item.name,
-                  maxLines: 2,
-                  softWrap: true,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 18)),
+                    item.name,
+                    maxLines: 2,
+                    softWrap: true,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(fontSize: 18)),
                 const Gap(8),
                 Text(item.lastChapterName ?? "", maxLines: 1, overflow: TextOverflow.ellipsis),
               ].toColumn(crossAxisAlignment: CrossAxisAlignment.start)
@@ -188,4 +190,5 @@ class HomePage extends StatelessWidget {
         .backgroundColor(Theme.of(context).colorScheme.backgroundContainerColor)
         .clipRRect(all: 10);
   }
+
 }

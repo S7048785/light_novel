@@ -290,11 +290,6 @@ class _ReadPageState extends State<ReadPage> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 显示当前页码
-          Text(
-            '第 ${currentPage + 1} / $totalPages 页',
-            style: TextStyle(fontSize: 14, color: theme.text),
-          ),
           Slider(
             value: currentPage.toDouble(),
             min: 0,

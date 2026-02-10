@@ -6,7 +6,7 @@ import 'package:gbk_codec/gbk_codec.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:html/parser.dart';
 import 'package:light_novel/models/book.dart';
-import 'package:light_novel/utils/request.dart';
+// import 'package:light_novel/utils/request.dart';
 import 'package:xpath_selector_html_parser/xpath_selector_html_parser.dart';
 
 class BookItem {
@@ -170,9 +170,9 @@ void parseHtml3() {
 }
 
 Future<void> parseDetail() async {
-  // Uint8List html = File('detail.html').readAsBytesSync();
-  var response = await dioRequest.get("/book/4116.htm");
-  String decodedBytesText = gbk_bytes.decode(response.data);
+  Uint8List html = File('detail.html').readAsBytesSync();
+  // var response = await dioRequest.get("/book/4116.htm");
+  String decodedBytesText = gbk_bytes.decode(html);
   dom.Document doc = parse(decodedBytesText);
 
   // final ele =  doc.documentElement!.queryXPath('//*[@id="content"]/div[1]/table[2]/tbody/tr/td[2]/span[6]');
@@ -260,6 +260,20 @@ Future<void> parseReader() async {
   // print("title: $title, content: $content, nextChapter: ${nextChapter.node!.attributes['href']}");
 }
 
+void login() {
+  Uint8List html = File('login_error.html').readAsBytesSync();
+  String decodedBytesText = gbk_bytes.decode(html);
+
+  dom.Document doc = parse(decodedBytesText);
+  if (doc.querySelector("title")?.nodes[0].text == "登录成功") {
+
+  } else {
+    final blockContent = doc.querySelector(".blockcontent");
+    final errorMsg = blockContent?.nodes[1].text;
+  }
+
+}
+
 void main() async {
-  await parseReader();
+  login();
 }

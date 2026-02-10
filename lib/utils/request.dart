@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:light_novel/stores/user_store.dart';
 
 import '../constant/api-constant.dart';
 
@@ -25,6 +26,7 @@ class _DioRequest {
         onRequest: (request, handler) {
           request.headers["User-Agent"] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
           request.headers["Referer"] = "https://www.wenku8.net/";
+          request.headers["Cookie"] = UserStore.getPHPSESSID();
           // String userId = UserStore.getUserId();
           // if (UserStore.getUserId().isNotEmpty) {
           //   request.headers["user_id"] = userId;
@@ -39,6 +41,11 @@ class _DioRequest {
         onResponse: (response, handler) {
           // 响应正常放行 否则拒绝
           if (response.statusCode! >= 200 && response.statusCode! < 300) {
+            response.headers["set-cookie"]?.forEach((cookie) {
+              if (cookie.contains("PHPSESSID")) {
+                UserStore.setPHPSESSID(cookie);
+              }
+            });
             return handler.next(response);
           }
           return handler.reject(
@@ -59,13 +66,15 @@ class _DioRequest {
   /// @param queryParameters 请求参数
   Future<dynamic> get(String url, {Map<String, dynamic>? params}) async {
     return await (_dio.get(url, queryParameters: params, options: Options(
-      responseType: ResponseType.bytes,   // ← 關鍵在這裡
+      responseType: ResponseType.bytes,
     ),));
   }
 
   /// post请求
   Future<dynamic> post(String url, {Map<String, dynamic>? params}) async {
-    return await (_dio.post(url, data: params));
+    return await (_dio.post(url, data: params, options: Options(
+      responseType: ResponseType.bytes,
+    )));
   }
 
   /// put请求

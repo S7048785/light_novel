@@ -1,8 +1,11 @@
 
 import 'package:adaptive_theme/adaptive_theme.dart';
+import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:light_novel/pages/frame/frame_page.dart';
+import 'package:light_novel/pages/home/home_controller.dart';
+import 'package:light_novel/pages/login/login_page.dart';
 import 'package:light_novel/stores/read_settings_store.dart';
 import 'package:light_novel/theme/theme.dart';
 
@@ -10,6 +13,7 @@ void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final savedThemeMode = await AdaptiveTheme.getThemeMode();
   await ReadSettingsStore.init(); // 添加这行
+  Get.put(HomeController());
   runApp(MyApp(savedThemeMode: savedThemeMode));
 }
 
@@ -29,7 +33,9 @@ class MyApp extends StatelessWidget {
         title: 'LightNovel',
         theme: theme,
         darkTheme: darkTheme,
-        home: const FramePage(),
+        home: const LoginPage(),
+        builder: BotToastInit(), //1.调用BotToastInit
+        navigatorObservers: [BotToastNavigatorObserver()], //2.注册路由观察者
         debugShowCheckedModeBanner: false,
       ),
     );

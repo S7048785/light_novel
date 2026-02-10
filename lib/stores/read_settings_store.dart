@@ -30,7 +30,6 @@ class ReadSettingsStore {
   /// 保存行距
   static Future<void> saveLineHeight(double height) async {
     await _ensureInitialized();
-    await _prefs!.setDouble(_keyLineHeight, height);
   }
 
   /// 保存翻页模式
@@ -40,11 +39,10 @@ class ReadSettingsStore {
   }
 
   /// 加载所有设置
-  static Future<({int fontSize, double lineHeight, PageMode pageMode})> loadAllSettings() async {
+  static Future<({int fontSize, PageMode pageMode})> loadAllSettings() async {
     await _ensureInitialized();
     return (
       fontSize: _prefs?.getInt(_keyFontSize) ?? 18,
-      lineHeight: _prefs?.getDouble(_keyLineHeight) ?? 1.8,
       pageMode: PageMode.values[_prefs?.getInt(_keyPageMode) ?? 0],
     );
   }
