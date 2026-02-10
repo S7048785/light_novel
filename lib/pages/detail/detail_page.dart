@@ -159,12 +159,13 @@ class _DetailPageState extends State<DetailPage> {
                       .expanded(),
                 ]
                 .toColumn(crossAxisAlignment: CrossAxisAlignment.center)
-                .padding(top: 60);
+                .padding(top: 70);
           }),
         ),
 
         Positioned(
-          top: 16,
+          top: 32,
+          left: 8,
           child: [
             IconButton(
               icon: Icon(Icons.arrow_back),
