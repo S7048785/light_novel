@@ -1,21 +1,46 @@
+import 'dart:async';
+
+import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
-import 'package:light_novel/stores/user_store.dart';
+import 'package:dio_cookie_manager/dio_cookie_manager.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../constant/api-constant.dart';
 
 class _DioRequest {
   /// dio请求对象
   final _dio = Dio();
+  Completer<void>? _initCompleter;
+  // CookieJar实例
+  late PersistCookieJar cookieJar;
 
   /// 配置基础地址和拦截器
   _DioRequest() {
+    _init();
+  }
+
+  Future<void> _init() async {
+    _initCompleter = Completer<void>();
+    // 获取应用的文档目录（持久化存储推荐用 getApplicationDocumentsDirectory）
+    // 初始化持久化 CookieJar
+    final dir = await getApplicationDocumentsDirectory();
+    cookieJar = PersistCookieJar(
+      storage: FileStorage('${dir.path}/.cookies/'),
+    );
+    // 配置 Dio
     _dio.options
       ..baseUrl = HttpConstant.BASE_URL
       ..sendTimeout = Duration(seconds: HttpConstant.TIMEOUT)
       ..receiveTimeout = Duration(seconds: HttpConstant.TIMEOUT)
       ..connectTimeout = Duration(seconds: HttpConstant.TIMEOUT);
 
+    // 添加 CookieManager 拦截器（现在用的是持久化的 cookieJar）
+    _dio.interceptors.add(CookieManager(cookieJar));
+
     _addInterceptors();
+
+    _initCompleter?.complete();
+    _initCompleter = null;
   }
 
   /// 添加拦截器
@@ -26,11 +51,6 @@ class _DioRequest {
         onRequest: (request, handler) {
           request.headers["User-Agent"] = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
           request.headers["Referer"] = "https://www.wenku8.net/";
-          request.headers["Cookie"] = UserStore.getPHPSESSID();
-          // String userId = UserStore.getUserId();
-          // if (UserStore.getUserId().isNotEmpty) {
-          //   request.headers["user_id"] = userId;
-          // }
           print(request.headers["Cookie"]);
           print(
             "baseUrl: ${request.baseUrl}, url: ${request.path}, query: ${request.queryParameters}, body: ${request.data}, method: ${request.method}",
@@ -42,20 +62,6 @@ class _DioRequest {
         onResponse: (response, handler) {
           // 响应正常放行 否则拒绝
           if (response.statusCode! >= 200 && response.statusCode! < 300) {
-            response.headers["set-cookie"]?.forEach((cookie) {
-              if (cookie.contains("PHPSESSID")) {
-                UserStore.setPHPSESSID(cookie);
-              } else if (cookie.contains("jieqiUserInfo")) {
-
-                RegExp regExp = RegExp("jieqiUserId=(.*?),jieqiUserName=(.*?)");
-                RegExpMatch? match = regExp.firstMatch(cookie);
-                if (match != null) {
-                  String userId = match.group(1)!;
-                  String userName = match.group(2)!;
-                  UserStore.setUserInfo(userId, userName);
-                }
-              }
-            });
             return handler.next(response);
           }
           return handler.reject(
@@ -86,31 +92,8 @@ class _DioRequest {
       responseType: ResponseType.bytes,
     )));
   }
-
-  /// put请求
-  Future<dynamic> put(String url, {Map<String, dynamic>? params}) async {
-    return await (_dio.put(url, data: params));
-  }
-
-  /// delete请求
-  Future<dynamic> delete(String url, {Map<String, dynamic>? params}) async {
-    return await (_dio.delete(url, data: params));
-  }
-
-  /// 异步处理返回结果
-  /// @param task 异步任务处理响应
-  // Future<dynamic> _handleResponse(Future<Response<dynamic>> task) async {
-  //   /// 等待返回结果
-  //   Response<dynamic> res = await task;
-  //
-  //   final data = res.data;
-  //   print("res: ${data.toString()}");
-  //   return dynamic(
-  //     code: data[HttpConstant.RESULT_FIELD_CODE],
-  //     data: data[HttpConstant.RESULT_FIELD_DATA],
-  //     msg: data[HttpConstant.RESULT_FIELD_MSG],
-  //   );
-  // }
+  /// 等待 Dio 完全初始化（包括 CookieJar 加载）
+  Future<void> ready() => _initCompleter?.future ?? Future.value();
 }
 
 /// 单例对象

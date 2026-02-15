@@ -20,7 +20,6 @@ class HomeController extends GetxController {
 
   final isLogin = false.obs;
 
-
   Future<void> getData() async {
       Map<String, dynamic> res = await ParseHtmlService.request();
       bookSides.value = res['sides'];

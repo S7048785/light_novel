@@ -20,7 +20,10 @@ class _SplashPageState extends State<SplashPage> {
   }
 
   Future<void> _init() async {
-    final homeController = Get.find<HomeController>();
+    final homeController = Get.put(HomeController());
+    // 初始化HomeController
+    // 尝试获取主页数据
+    // 如果成功则跳转到FramePage，否则跳转到LoginPage
     try {
       await homeController.getData();
       Get.off(() => const FramePage());

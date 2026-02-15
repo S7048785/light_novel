@@ -6,11 +6,11 @@ import 'package:light_novel/stores/user_store.dart';
 import 'package:light_novel/utils/ToastUtil.dart';
 
 import '../home/home_controller.dart';
-import '../home/home_page.dart';
 
 class LoginController extends GetxController {
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  final loginDuration = LoginDuration.one.obs;
 
   final isLoading = false.obs;
   final isPasswordVisible = false.obs;
@@ -18,6 +18,8 @@ class LoginController extends GetxController {
 
   String? emailError;
   String? passwordError;
+
+  var isRememberPassword = false.obs;
 
   void forgetPassword() {
     // Get.to(() => ForgetPasswordPage());
@@ -37,26 +39,33 @@ class LoginController extends GetxController {
       ToastUtil.showText('请填写正确的用户名和密码');
       return;
     }
-
     isLoading.value = true;
 
     try {
-
-      bool isTrue = await LoginService.login(email, password, LoginDuration.one);
+      bool isTrue = await LoginService.login(
+        email,
+        password,
+        LoginDuration.one,
+      );
       if (isTrue) {
+
+        if (isRememberPassword.value) {
+          // 保存用户名和密码
+          UserStore.saveUserInfo(email, password);
+        }
+
         isLogin = true;
+        // 再次获取主页数据
         final homeController = Get.find<HomeController>();
         await homeController.getData();
         Get.offAll(() => FramePage());
-      }
-      else {
+      } else {
         print('登录失败');
       }
       isLoading.value = false;
     } catch (e) {
       print(e.toString());
       isLoading.value = false;
-
     }
   }
 
@@ -66,9 +75,25 @@ class LoginController extends GetxController {
   }
 
   @override
+  void onInit() {
+    super.onInit();
+
+  }
+
+  Future<void> getUserInfo() async {
+    final (username, password) = await UserStore.getUserInfo();
+    emailController.text = username;
+    passwordController.text = password;
+  }
+
+  @override
   void onClose() {
     emailController.dispose();
     passwordController.dispose();
     super.onClose();
+  }
+
+  void rememberPassword() {
+    isRememberPassword.value = !isRememberPassword.value;
   }
 }

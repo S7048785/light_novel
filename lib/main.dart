@@ -6,14 +6,12 @@ import 'package:get/get.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:light_novel/models/favorite_item.dart';
 import 'package:light_novel/models/history_item.dart';
-import 'package:light_novel/pages/frame/frame_page.dart';
 import 'package:light_novel/pages/home/home_controller.dart';
-import 'package:light_novel/pages/login/login_page.dart';
 import 'package:light_novel/pages/splash/splash_page.dart';
 import 'package:light_novel/services/hive_service.dart';
 import 'package:light_novel/stores/read_settings_store.dart';
-import 'package:light_novel/stores/user_store.dart';
 import 'package:light_novel/theme/theme.dart';
+import 'package:light_novel/utils/request.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,15 +21,20 @@ void main() async {
 }
 
 Future<void> _init() async {
+  // 初始化Hive
   await Hive.initFlutter();
+  // 注册Hive适配器
   Hive.registerAdapter(HistoryItemAdapter());
   Hive.registerAdapter(FavoriteItemAdapter());
+  // 初始化Hive服务
   final hiveService = HiveService();
   await hiveService.init();
+  // 将Hive服务添加到GetX依赖注入容器中
   Get.put(hiveService);
+  // 初始化阅读设置存储
   await ReadSettingsStore.init();
-  await UserStore.init();
-  Get.put(HomeController());
+  // 初始化网络请求
+  await dioRequest.ready();
 }
 
 class MyApp extends StatelessWidget {
